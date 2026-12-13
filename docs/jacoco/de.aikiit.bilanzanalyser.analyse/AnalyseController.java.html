@@ -2,6 +2,7 @@
 
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
+import de.aikiit.bilanzanalyser.upload.SourceService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,21 +15,23 @@ import java.util.List;
 @CrossOrigin // allow frontend access
 public final class AnalyseController {
     private final CategoryRepository categoryRepository;
+    private final SourceService sourceService;
 
-<span class="fc" id="L18">    public AnalyseController(final CategoryRepository categoryRepository) {</span>
-<span class="fc" id="L19">        this.categoryRepository = categoryRepository;</span>
-<span class="fc" id="L20">    }</span>
+<span class="fc" id="L20">    public AnalyseController(final CategoryRepository categoryRepository, SourceService sourceService) {</span>
+<span class="fc" id="L21">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L22">        this.sourceService = sourceService;</span>
+<span class="fc" id="L23">    }</span>
 
     @GetMapping(&quot;/analyse&quot;)
     public ModelAndView analyse() {
-<span class="nc" id="L24">        ModelAndView mav = new ModelAndView(&quot;analyse&quot;);</span>
-        // mav.addObject(&quot;worksheets&quot;, sourceService.getSources());
-<span class="nc" id="L26">        return mav;</span>
+<span class="nc" id="L27">        ModelAndView mav = new ModelAndView(&quot;analyse&quot;);</span>
+<span class="nc" id="L28">        mav.addObject(&quot;sources&quot;, sourceService.getSources());</span>
+<span class="nc" id="L29">        return mav;</span>
     }
 
     @RequestMapping(&quot;/api/categories&quot;)
     public List&lt;CategoryEntity&gt; getCategories() {
-<span class="nc" id="L31">        return categoryRepository.findAll();</span>
+<span class="nc" id="L34">        return categoryRepository.findAll();</span>
     }
 
 
