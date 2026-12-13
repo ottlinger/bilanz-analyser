@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SampleDataLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.upload</a> &gt; <span class="el_source">SampleDataLoader.java</span></div><h1>SampleDataLoader.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.upload;
+
+import lombok.extern.log4j.Log4j2;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/**
+ * Loads the bundled example spreadsheet into the in-memory database at startup.
+ * Only active when {@code bilanz.sample-data.enabled=true} (e.g. via the {@code dev} profile).
+ * &lt;p&gt;
+ * Uses {@link ApplicationReadyEvent} so that it runs after all {@code CommandLineRunner}s
+ * (e.g. {@code DataInitializer}) have completed and the base data exists.
+ */
+@Component
+<span class="nc" id="L24">@Log4j2</span>
+@ConditionalOnProperty(name = &quot;bilanz.sample-data.enabled&quot;, havingValue = &quot;true&quot;)
+public class SampleDataLoader {
+
+    private static final String SAMPLE_FILE = &quot;sample-data/example-ausgaben.ods&quot;;
+    private static final String SAMPLE_SHEET = &quot;Ausgaben&quot;;
+
+    private final UploadAnalysisService uploadAnalysisService;
+
+<span class="nc" id="L33">    public SampleDataLoader(final UploadAnalysisService uploadAnalysisService) {</span>
+<span class="nc" id="L34">        this.uploadAnalysisService = uploadAnalysisService;</span>
+<span class="nc" id="L35">    }</span>
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void loadSampleData() throws IOException {
+<span class="nc" id="L39">        Path tempFile = Files.createTempFile(&quot;bilanz-sample-&quot;, &quot;.ods&quot;);</span>
+<span class="nc" id="L40">        try (InputStream in = new ClassPathResource(SAMPLE_FILE).getInputStream()) {</span>
+<span class="nc" id="L41">            Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L42">            var result = uploadAnalysisService.processFile(SAMPLE_SHEET, tempFile);</span>
+<span class="nc" id="L43">            uploadAnalysisService.flushDataIntoDatabase(result);</span>
+<span class="nc" id="L44">            log.info(&quot;Loading {} sample rows from {}&quot;, result.rowCount(), SAMPLE_FILE);</span>
+        } finally {
+<span class="nc" id="L46">            Files.deleteIfExists(tempFile);</span>
+        }
+<span class="nc" id="L48">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
