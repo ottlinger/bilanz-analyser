@@ -19,7 +19,7 @@
 <a class="jxr_linenumber" name="L11" href="#L11">11</a>  
 <a class="jxr_linenumber" name="L12" href="#L12">12</a>      Optional&lt;SourceEntity&gt; findByName(String name);
 <a class="jxr_linenumber" name="L13" href="#L13">13</a>  
-<a class="jxr_linenumber" name="L14" href="#L14">14</a>      @Query(<span class="jxr_string">"SELECT s.name FROM SourceEntity s ORDER BY s.name ASC"</span>)
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>      @Query(<span class="jxr_string">"SELECT distinct(s.name) FROM SourceEntity s ORDER BY s.name ASC"</span>)
 <a class="jxr_linenumber" name="L15" href="#L15">15</a>      List&lt;String&gt; findAllNamesOrdered();
 <a class="jxr_linenumber" name="L16" href="#L16">16</a>  }
 </pre>

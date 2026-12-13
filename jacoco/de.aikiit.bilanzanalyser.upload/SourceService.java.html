@@ -19,7 +19,7 @@ public final class SourceService {
      *
      * @return sorted list of all source names.
      */
-    List&lt;String&gt; getSources() {
+    public List&lt;String&gt; getSources() {
 <span class="fc" id="L23">        return sourceRepository.findAllNamesOrdered();</span>
     }
 }
