@@ -12,7 +12,8 @@
 * Runs Spring boot via mvnw spring-boot:run
 * Backend needs a special-crafted OpenOffice Calc file.
 * This file is uploaded and can be analysed afterwards.
-
+* All data of an uploaded file will be loaded into the database.
+* Frontend activities/filtering work on this data.
 
 ## Code style
 
