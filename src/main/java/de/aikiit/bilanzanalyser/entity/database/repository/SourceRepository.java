@@ -11,6 +11,6 @@ public interface SourceRepository extends JpaRepository<SourceEntity, Long> {
 
     Optional<SourceEntity> findByName(String name);
 
-    @Query("SELECT s.name FROM SourceEntity s ORDER BY s.name ASC")
+    @Query("SELECT distinct(s.name) FROM SourceEntity s ORDER BY s.name ASC")
     List<String> findAllNamesOrdered();
 }
