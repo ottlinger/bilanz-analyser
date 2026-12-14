@@ -22,21 +22,45 @@ It contains a bunch of tables with certain logics. One of them is called Ausgabe
 
 ## Bootstrap integration
 
-* https://getbootstrap.com/docs/5.3/getting-started/download/
-* in *src/main/resources/static* run
+* Latest Bootstrap version: **5.3.9** (released 2024-12-11)
+* Bootstrap documentation: https://getbootstrap.com/docs/5.3/getting-started/download/
+* In *src/main/resources/static* all Bootstrap CSS and JS files are pre-integrated
 
+### Updating Bootstrap
+
+To update Bootstrap to a newer version:
+
+```bash
+# Download latest Bootstrap 5.x distribution
+cd /tmp
+mkdir bootstrap-update
+cd bootstrap-update
+
+# Download CSS files
+wget https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/*.css
+
+# Download JS files
+wget https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/*.js
+
+# Copy to project
+cp *.css /path/to/bilanz-analyser/src/main/resources/static/css/
+cp *.js /path/to/bilanz-analyser/src/main/resources/static/js/
 ```
-npm install bootstrap@5.3.8
+
+Alternatively, using npm:
+
+```bash
+cd src/main/resources/static
+npm install bootstrap@latest
+cp -r node_modules/bootstrap/dist/* ./
 ```
-and copy all stuff from 
-*node_modules/bootstrap/dist*
-into the application base folder.
 
 ## ECharts
 
-The ASF project ECharts recommends to download via:
+The Apache project ECharts provides interactive visualization:
 * https://www.jsdelivr.com/package/npm/echarts
-* put in *src/main/resources/static*
+* Download and put in *src/main/resources/static*
+* Current setup uses ECharts for dashboard charts and analytics
 
 ## Bootstrap icon integration
 
