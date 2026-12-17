@@ -1,25 +1,86 @@
-<!DOCTYPE>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/icons/bootstrap-icons.min.css}" rel="stylesheet">
     <title>Analyse</title>
+    <style>
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .table-dark th.sortable:hover {
+            --bs-table-bg-state: #373b3e;
+            background-color: #373b3e;
+            color: #fff;
+        }
+    </style>
 </head>
 <body>
 <main>
-    <div class="container mt-0">
+    <div class="container py-4">
         <h2>Analyse database contents</h2>
         <p>
             Return to <a th:href="@{/}"><i class="bi bi-pencil-square"></i> Startpage</a> to upload data
         </p>
 
-        <div class="container mt-5">
-            <h2 class="mb-4">Resultate aus DB</h2>
+        <div class="mt-4">
+            <h3 class="mb-3">Ausgaben nach Kategorie</h3>
 
-            <div id="mainChart" style="width: 600px;height:400px;"></div>
+            <div class="mb-4" style="max-width: 300px;">
+                <label for="monthSelect" class="form-label">Monat auswählen (YYYY-MM)</label>
+                <select id="monthSelect" class="form-select">
+                    <option th:if="${#lists.isEmpty(months)}" value="">Keine Daten vorhanden</option>
+                    <option th:each="month : ${months}" th:value="${month}" th:text="${month}"></option>
+                </select>
+            </div>
 
+            <div id="noDataMessage" class="alert alert-info d-none" role="alert">
+                Keine Ausgabendaten für den ausgewählten Monat vorhanden.
+            </div>
+
+            <div id="mainChart" style="width: 100%; max-width: 800px; height: 500px;"></div>
+            <p id="chartHint" class="text-muted small d-none">
+                <i class="bi bi-info-circle"></i> Tipp: Klicken Sie auf ein Segment im Donut, um die einzelnen Buchungen dieser Kategorie anzuzeigen.
+            </p>
+        </div>
+
+        <div id="entriesSection" class="card shadow-sm mt-4 d-none">
+            <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-ul me-1"></i>
+                    Einträge für <span id="selectedCategoryTitle" class="fw-bold"></span>
+                    (<span id="selectedMonthTitle"></span>)
+                </h5>
+                <div class="d-flex gap-2">
+                    <span id="entriesCountBadge" class="badge bg-secondary fs-6"></span>
+                    <span id="entriesSumBadge" class="badge bg-primary fs-6"></span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                    <tr>
+                        <th class="sortable" data-sort="date">Datum <i class="bi bi-sort-down sort-icon ms-1"></i></th>
+                        <th class="sortable text-end" data-sort="amount">Betrag <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
+                        <th class="sortable" data-sort="description">Beschreibung <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
+                        <th class="sortable" data-sort="shop">Laden <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
+                        <th class="sortable" data-sort="payment">Zahlart <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
+                    </tr>
+                    </thead>
+                    <tbody id="entriesTableBody"></tbody>
+                    <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td>Summe</td>
+                        <td id="entriesTableSum" class="text-end"></td>
+                        <td colspan="3"></td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
         </div>
     </div>
 </main>
@@ -27,39 +88,241 @@
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/axios/axios.min.js}"></script>
 <script type="text/javascript">
-    axios.get("/api/categories")
-        .then(response => {
-            const data = response.data;
+    const monthSelect = document.getElementById('monthSelect');
+    const chartContainer = document.getElementById('mainChart');
+    const chartHint = document.getElementById('chartHint');
+    const noDataMessage = document.getElementById('noDataMessage');
+    const entriesSection = document.getElementById('entriesSection');
+    const entriesTableBody = document.getElementById('entriesTableBody');
+    const selectedCategoryTitle = document.getElementById('selectedCategoryTitle');
+    const selectedMonthTitle = document.getElementById('selectedMonthTitle');
+    const entriesCountBadge = document.getElementById('entriesCountBadge');
+    const entriesSumBadge = document.getElementById('entriesSumBadge');
+    const entriesTableSum = document.getElementById('entriesTableSum');
 
-            const products = data.map(item => item.name);
-            const amounts = data.map(item => item.id);
+    const chart = echarts.init(chartContainer);
+    const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
-            const chart = echarts.init(document.getElementById('mainChart'));
+    let currentEntries = [];
+    let currentSortKey = 'date';
+    let currentSortDirection = 'desc';
 
-            const option = {
-                title: {
-                    text: 'Sources of data read'
-                },
-                tooltip: {},
-                xAxis: {
-                    type: 'category',
-                    data: products
-                },
-                yAxis: {
-                    type: 'value'
-                },
-                series: [{
-                    name: 'Amount',
-                    type: 'bar',
-                    data: amounts
-                }]
-            };
+    function formatDate(isoDate) {
+        return isoDate || '';
+    }
 
-            chart.setOption(option);
-        })
-        .catch(error => {
-            console.error("Error loading data:", error);
+    function hideEntries() {
+        currentEntries = [];
+        entriesTableBody.innerHTML = '';
+        entriesSection.classList.add('d-none');
+    }
+
+    function updateSortIcons() {
+        document.querySelectorAll('th.sortable').forEach(th => {
+            const icon = th.querySelector('.sort-icon');
+            const key = th.getAttribute('data-sort');
+            icon.className = 'bi sort-icon ms-1';
+            if (key === currentSortKey) {
+                icon.classList.add(currentSortDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down');
+            } else {
+                icon.classList.add('bi-arrow-down-up');
+            }
         });
+    }
+
+    function renderEntriesTable() {
+        const sorted = [...currentEntries].sort((a, b) => {
+            let cmp = 0;
+            if (currentSortKey === 'amount') {
+                cmp = Number(a.amount) - Number(b.amount);
+            } else if (currentSortKey === 'date') {
+                cmp = (a.date || '').localeCompare(b.date || '');
+            } else {
+                cmp = (a[currentSortKey] || '').localeCompare(b[currentSortKey] || '', 'de', { sensitivity: 'base' });
+            }
+            return currentSortDirection === 'asc' ? cmp : -cmp;
+        });
+
+        entriesTableBody.innerHTML = '';
+        let totalSum = 0;
+
+        sorted.forEach(entry => {
+            const amountNum = Number(entry.amount) || 0;
+            totalSum += amountNum;
+
+            const tr = document.createElement('tr');
+
+            const tdDate = document.createElement('td');
+            tdDate.className = 'text-nowrap';
+            tdDate.textContent = formatDate(entry.date);
+
+            const tdAmount = document.createElement('td');
+            tdAmount.className = 'text-end text-nowrap fw-semibold' + (amountNum < 0 ? ' text-danger' : '');
+            tdAmount.textContent = euroFormatter.format(amountNum);
+
+            const tdDescription = document.createElement('td');
+            tdDescription.textContent = entry.description || '';
+
+            const tdShop = document.createElement('td');
+            tdShop.textContent = entry.shop || '';
+
+            const tdPayment = document.createElement('td');
+            tdPayment.textContent = entry.payment || '';
+
+            tr.append(tdDate, tdAmount, tdDescription, tdShop, tdPayment);
+            entriesTableBody.appendChild(tr);
+        });
+
+        entriesCountBadge.textContent = sorted.length + (sorted.length === 1 ? ' Eintrag' : ' Einträge');
+        entriesSumBadge.textContent = 'Summe: ' + euroFormatter.format(totalSum);
+        entriesTableSum.textContent = euroFormatter.format(totalSum);
+        updateSortIcons();
+    }
+
+    function loadCategoryEntries(month, category) {
+        axios.get('/api/analyse/entries', { params: { month: month, category: category } })
+            .then(response => {
+                currentEntries = response.data || [];
+                currentSortKey = 'date';
+                currentSortDirection = 'desc';
+                selectedCategoryTitle.textContent = category;
+                selectedMonthTitle.textContent = month;
+                renderEntriesTable();
+                entriesSection.classList.remove('d-none');
+                entriesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(error => {
+                console.error('Error loading category entries:', error);
+            });
+    }
+
+    function loadCategoryChart(month) {
+        hideEntries();
+
+        if (!month) {
+            chart.clear();
+            chartContainer.classList.add('d-none');
+            chartHint.classList.add('d-none');
+            noDataMessage.classList.remove('d-none');
+            return;
+        }
+
+        axios.get('/api/analyse/categories', { params: { month: month } })
+            .then(response => {
+                const data = response.data;
+                if (!data || data.length === 0) {
+                    chart.clear();
+                    chartContainer.classList.add('d-none');
+                    chartHint.classList.add('d-none');
+                    noDataMessage.classList.remove('d-none');
+                    return;
+                }
+
+                noDataMessage.classList.add('d-none');
+                chartContainer.classList.remove('d-none');
+                chartHint.classList.remove('d-none');
+                chart.resize();
+
+                const totalMonthSum = data.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+
+                const option = {
+                    title: [
+                        {
+                            text: 'Ausgaben nach Kategorie (' + month + ')',
+                            left: 'center'
+                        },
+                        {
+                            text: euroFormatter.format(totalMonthSum),
+                            subtext: 'Gesamtsumme',
+                            left: 'center',
+                            top: 'center',
+                            itemGap: 4,
+                            textStyle: {
+                                fontSize: 22,
+                                fontWeight: 'bold',
+                                color: '#212529'
+                            },
+                            subtextStyle: {
+                                fontSize: 12,
+                                color: '#6c757d'
+                            }
+                        }
+                    ],
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: function (params) {
+                            return params.name + ': ' + euroFormatter.format(params.value) + ' (' + params.percent + '%)';
+                        }
+                    },
+                    legend: {
+                        top: 'bottom',
+                        type: 'scroll'
+                    },
+                    series: [
+                        {
+                            name: 'Kategorie',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            center: ['50%', '50%'],
+                            avoidLabelOverlap: true,
+                            cursor: 'pointer',
+                            itemStyle: {
+                                borderRadius: 6,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: true,
+                                formatter: function (params) {
+                                    return params.name + ': ' + euroFormatter.format(params.value);
+                                }
+                            },
+                            data: data
+                        }
+                    ]
+                };
+
+                chart.setOption(option, true);
+            })
+            .catch(error => {
+                console.error('Error loading category data:', error);
+            });
+    }
+
+    chart.on('click', function (params) {
+        if (params.name && monthSelect.value) {
+            loadCategoryEntries(monthSelect.value, params.name);
+        }
+    });
+
+    document.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', function () {
+            const sortKey = this.getAttribute('data-sort');
+            if (currentSortKey === sortKey) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortKey = sortKey;
+                currentSortDirection = sortKey === 'amount' || sortKey === 'date' ? 'desc' : 'asc';
+            }
+            renderEntriesTable();
+        });
+    });
+
+    monthSelect.addEventListener('change', function () {
+        loadCategoryChart(this.value);
+    });
+
+    window.addEventListener('resize', function () {
+        chart.resize();
+    });
+
+    if (monthSelect.value) {
+        loadCategoryChart(monthSelect.value);
+    } else {
+        chartContainer.classList.add('d-none');
+        chartHint.classList.add('d-none');
+        noDataMessage.classList.remove('d-none');
+    }
 </script>
 </body>
 </html>

@@ -1,0 +1,182 @@
+package de.aikiit.bilanzanalyser.analyse;
+
+import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
+import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
+import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
+import de.aikiit.bilanzanalyser.entity.database.ShopEntity;
+import de.aikiit.bilanzanalyser.entity.database.repository.BilanzRowRepository;
+import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
+import de.aikiit.bilanzanalyser.entity.database.repository.PaymentRepository;
+import de.aikiit.bilanzanalyser.entity.database.repository.ShopRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class AnalyseControllerITest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private BilanzRowRepository bilanzRowRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Autowired
+    private ShopRepository shopRepository;
+
+    @Autowired
+    private PaymentRepository paymentRepository;
+
+    @BeforeEach
+    void setUp() {
+        bilanzRowRepository.deleteAll();
+        categoryRepository.deleteAll();
+        shopRepository.deleteAll();
+        paymentRepository.deleteAll();
+
+        ShopEntity rewe = new ShopEntity();
+        rewe.setName("Rewe");
+        rewe = shopRepository.save(rewe);
+
+        PaymentEntity ec = new PaymentEntity();
+        ec.setName("EC");
+        ec = paymentRepository.save(ec);
+
+        CategoryEntity medien = new CategoryEntity();
+        medien.setName("Medien");
+        medien = categoryRepository.save(medien);
+
+        CategoryEntity lebensmittel = new CategoryEntity();
+        lebensmittel.setName("Lebensmittel");
+        lebensmittel = categoryRepository.save(lebensmittel);
+
+        saveRow(LocalDate.of(2025, 3, 5), new BigDecimal("19.99"), "Buch", rewe, ec, medien);
+        saveRow(LocalDate.of(2025, 3, 20), new BigDecimal("10.00"), "Zeitschrift", rewe, ec, medien);
+        saveRow(LocalDate.of(2025, 3, 12), new BigDecimal("55.40"), "Einkauf", rewe, ec, lebensmittel);
+        saveRow(LocalDate.of(2025, 2, 14), new BigDecimal("100.00"), "Abo", rewe, ec, medien);
+    }
+
+    private void saveRow(LocalDate date, BigDecimal amount, String description, ShopEntity shop, PaymentEntity payment, CategoryEntity category) {
+        BilanzRowEntity row = new BilanzRowEntity();
+        row.setDate(date);
+        row.setAmount(amount);
+        row.setDescription(description);
+        row.setShop(shop);
+        row.setPayment(payment);
+        row.setCategory(category);
+        bilanzRowRepository.save(row);
+    }
+
+    @Test
+    void analysePageContainsMonthsDropdown() throws Exception {
+        for (String path : List.of("/analyse", "/analyse.html")) {
+            String html = mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("analyse"))
+                    .andExpect(model().attribute("months", List.of("2025-03", "2025-02")))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html)
+                    .contains("id=\"monthSelect\"")
+                    .contains("2025-03")
+                    .contains("2025-02");
+        }
+    }
+
+    @Test
+    void apiMonthsReturnsDistinctMonthsSortedDescending() throws Exception {
+        String response = mockMvc.perform(get("/api/analyse/months"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<String> months = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        assertThat(months).containsExactly("2025-03", "2025-02");
+    }
+
+    @Test
+    void apiCategoriesReturnsSummedAmountsForSelectedMonth() throws Exception {
+        String response = mockMvc.perform(get("/api/analyse/categories").param("month", "2025-03"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> result = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).name()).isEqualTo("Lebensmittel");
+        assertThat(result.get(0).value()).isEqualByComparingTo("55.40");
+        assertThat(result.get(1).name()).isEqualTo("Medien");
+        assertThat(result.get(1).value()).isEqualByComparingTo("29.99");
+    }
+
+    @Test
+    void apiCategoriesReturnsBadRequestForInvalidMonth() throws Exception {
+        mockMvc.perform(get("/api/analyse/categories").param("month", "invalid"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/analyse/categories").param("month", ""))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void apiEntriesReturnsEntriesForMonthAndCategory() throws Exception {
+        String response = mockMvc.perform(get("/api/analyse/entries")
+                        .param("month", "2025-03")
+                        .param("category", "Medien"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryEntry> entries = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        assertThat(entries).hasSize(2);
+        assertThat(entries.get(0).date()).isEqualTo(LocalDate.of(2025, 3, 20));
+        assertThat(entries.get(0).description()).isEqualTo("Zeitschrift");
+        assertThat(entries.get(0).amount()).isEqualByComparingTo("10.00");
+        assertThat(entries.get(0).shop()).isEqualTo("Rewe");
+        assertThat(entries.get(0).payment()).isEqualTo("EC");
+        assertThat(entries.get(1).date()).isEqualTo(LocalDate.of(2025, 3, 5));
+        assertThat(entries.get(1).description()).isEqualTo("Buch");
+    }
+
+    @Test
+    void apiEntriesReturnsBadRequestForInvalidParameters() throws Exception {
+        mockMvc.perform(get("/api/analyse/entries").param("month", "invalid").param("category", "Medien"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/analyse/entries").param("month", "2025-03").param("category", ""))
+                .andExpect(status().isBadRequest());
+    }
+}

@@ -3,12 +3,15 @@ package de.aikiit.bilanzanalyser.analyse;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 import de.aikiit.bilanzanalyser.upload.SourceService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @RestController
@@ -16,16 +19,19 @@ import java.util.List;
 public final class AnalyseController {
     private final CategoryRepository categoryRepository;
     private final SourceService sourceService;
+    private final AnalyseService analyseService;
 
-    public AnalyseController(final CategoryRepository categoryRepository, SourceService sourceService) {
+    public AnalyseController(final CategoryRepository categoryRepository, final SourceService sourceService, final AnalyseService analyseService) {
         this.categoryRepository = categoryRepository;
         this.sourceService = sourceService;
+        this.analyseService = analyseService;
     }
 
-    @GetMapping("/analyse")
+    @GetMapping({"/analyse", "/analyse.html"})
     public ModelAndView analyse() {
         ModelAndView mav = new ModelAndView("analyse");
         mav.addObject("sources", sourceService.getSources());
+        mav.addObject("months", analyseService.getAvailableMonths());
         return mav;
     }
 
@@ -34,5 +40,34 @@ public final class AnalyseController {
         return categoryRepository.findAll();
     }
 
+    @GetMapping("/api/analyse/months")
+    public List<String> getAvailableMonths() {
+        return analyseService.getAvailableMonths();
+    }
 
+    @GetMapping("/api/analyse/categories")
+    public ResponseEntity<List<CategoryAmount>> getCategoryAmountsByMonth(@RequestParam("month") final String month) {
+        if (month == null || month.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            return ResponseEntity.ok(analyseService.getCategoryAmountsForMonth(month.trim()));
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/api/analyse/entries")
+    public ResponseEntity<List<CategoryEntry>> getEntriesByMonthAndCategory(
+            @RequestParam("month") final String month,
+            @RequestParam("category") final String category) {
+        if (month == null || month.isBlank() || category == null || category.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndCategory(month.trim(), category.trim()));
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
 }
