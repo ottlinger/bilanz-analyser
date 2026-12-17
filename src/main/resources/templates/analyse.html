@@ -111,6 +111,13 @@
         return isoDate || '';
     }
 
+    function formatText(value) {
+        if (!value || value === '<empty>') {
+            return 'n/a';
+        }
+        return value;
+    }
+
     function hideEntries() {
         currentEntries = [];
         entriesTableBody.innerHTML = '';
@@ -138,7 +145,7 @@
             } else if (currentSortKey === 'date') {
                 cmp = (a.date || '').localeCompare(b.date || '');
             } else {
-                cmp = (a[currentSortKey] || '').localeCompare(b[currentSortKey] || '', 'de', { sensitivity: 'base' });
+                cmp = formatText(a[currentSortKey]).localeCompare(formatText(b[currentSortKey]), 'de', { sensitivity: 'base' });
             }
             return currentSortDirection === 'asc' ? cmp : -cmp;
         });
@@ -161,13 +168,13 @@
             tdAmount.textContent = euroFormatter.format(amountNum);
 
             const tdDescription = document.createElement('td');
-            tdDescription.textContent = entry.description || '';
+            tdDescription.textContent = formatText(entry.description);
 
             const tdShop = document.createElement('td');
-            tdShop.textContent = entry.shop || '';
+            tdShop.textContent = formatText(entry.shop);
 
             const tdPayment = document.createElement('td');
-            tdPayment.textContent = entry.payment || '';
+            tdPayment.textContent = formatText(entry.payment);
 
             tr.append(tdDate, tdAmount, tdDescription, tdShop, tdPayment);
             entriesTableBody.appendChild(tr);
@@ -185,7 +192,7 @@
                 currentEntries = response.data || [];
                 currentSortKey = 'date';
                 currentSortDirection = 'desc';
-                selectedCategoryTitle.textContent = category;
+                selectedCategoryTitle.textContent = formatText(category);
                 selectedMonthTitle.textContent = month;
                 renderEntriesTable();
                 entriesSection.classList.remove('d-none');
@@ -224,6 +231,11 @@
                 chart.resize();
 
                 const totalMonthSum = data.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+                const chartData = data.map(item => ({
+                    name: formatText(item.name),
+                    rawName: item.name,
+                    value: item.value
+                }));
 
                 const option = {
                     title: [
@@ -277,7 +289,7 @@
                                     return params.name + ': ' + euroFormatter.format(params.value);
                                 }
                             },
-                            data: data
+                            data: chartData
                         }
                     ]
                 };
@@ -290,8 +302,8 @@
     }
 
     chart.on('click', function (params) {
-        if (params.name && monthSelect.value) {
-            loadCategoryEntries(monthSelect.value, params.name);
+        if (params.data && params.data.rawName && monthSelect.value) {
+            loadCategoryEntries(monthSelect.value, params.data.rawName);
         }
     });
 
