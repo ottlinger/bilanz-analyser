@@ -47,6 +47,8 @@
   </scm>
   <properties>
     <java.version>17</java.version>
+    <!-- generate fresh timestamp for site build -->
+    <project.build.outputTimestamp>a</project.build.outputTimestamp>
   </properties>
   <dependencies>
     <dependency>
