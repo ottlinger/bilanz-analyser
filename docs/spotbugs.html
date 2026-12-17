@@ -78,8 +78,8 @@
 <th>Errors</th>
 <th>Missing Classes</th></tr>
 <tr class="b">
-<td>35</td>
-<td>3</td>
+<td>37</td>
+<td>9</td>
 <td>0</td>
 <td>0</td></tr></table></section><section>
 <h1>Files</h1>
@@ -88,6 +88,12 @@
 <th>Class</th>
 <th>Bugs</th></tr>
 <tr class="b">
+<td><a href="#de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData">de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData</a></td>
+<td>4</td></tr>
+<tr class="a">
+<td><a href="#de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries">de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries</a></td>
+<td>2</td></tr>
+<tr class="b">
 <td><a href="#de.aikiit.bilanzanalyser.reader.BilanzOdsReader">de.aikiit.bilanzanalyser.reader.BilanzOdsReader</a></td>
 <td>1</td></tr>
 <tr class="a">
@@ -95,7 +101,59 @@
 <td>1</td></tr>
 <tr class="b">
 <td><a href="#de.aikiit.bilanzanalyser.upload.UploadController">de.aikiit.bilanzanalyser.upload.UploadController</a></td>
-<td>1</td></tr></table></section><a name="de.aikiit.bilanzanalyser.reader.BilanzOdsReader"></a><section>
+<td>1</td></tr></table></section><a name="de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData"></a><section>
+<h2>de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData</h2>
+<table class="table table-striped">
+<tr class="a">
+<th>Bug</th>
+<th>Category</th>
+<th>Details</th>
+<th>Line</th>
+<th>Priority</th></tr>
+<tr class="b">
+<td>de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData.months() may expose internal representation by returning YearlyAnalysisData.months</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP">EI_EXPOSE_REP</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L6">6</a></td>
+<td>Medium</td></tr>
+<tr class="a">
+<td>de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData.series() may expose internal representation by returning YearlyAnalysisData.series</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP">EI_EXPOSE_REP</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L6">6</a></td>
+<td>Medium</td></tr>
+<tr class="b">
+<td>new de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData(List, List) may expose internal representation by storing an externally mutable object into YearlyAnalysisData.months</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP2">EI_EXPOSE_REP2</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L6">6</a></td>
+<td>Medium</td></tr>
+<tr class="a">
+<td>new de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData(List, List) may expose internal representation by storing an externally mutable object into YearlyAnalysisData.series</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP2">EI_EXPOSE_REP2</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L6">6</a></td>
+<td>Medium</td></tr></table></section><a name="de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries"></a><section>
+<h2>de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries</h2>
+<table class="table table-striped">
+<tr class="a">
+<th>Bug</th>
+<th>Category</th>
+<th>Details</th>
+<th>Line</th>
+<th>Priority</th></tr>
+<tr class="b">
+<td>de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries.data() may expose internal representation by returning YearlyAnalysisData$CategorySeries.data</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP">EI_EXPOSE_REP</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L10">10</a></td>
+<td>Medium</td></tr>
+<tr class="a">
+<td>new de.aikiit.bilanzanalyser.analyse.YearlyAnalysisData$CategorySeries(String, List) may expose internal representation by storing an externally mutable object into YearlyAnalysisData$CategorySeries.data</td>
+<td>MALICIOUS_CODE</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP2">EI_EXPOSE_REP2</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#L10">10</a></td>
+<td>Medium</td></tr></table></section><a name="de.aikiit.bilanzanalyser.reader.BilanzOdsReader"></a><section>
 <h2>de.aikiit.bilanzanalyser.reader.BilanzOdsReader</h2>
 <table class="table table-striped">
 <tr class="a">

@@ -11,9 +11,11 @@ ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzRowParser,0,148,2,14,0,29,2,10,
 ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzOdsReader,6,152,1,9,2,37,1,9,0,5
 ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzRowParserStatistic,8,28,5,1,0,3,3,3,0,3
 ba-web-app,de.aikiit.bilanzanalyser.analyse,CategoryEntry,0,21,0,0,0,1,0,1,0,1
-ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseService,8,190,2,16,0,37,2,18,0,9
+ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseService,58,313,5,21,5,58,6,23,2,12
+ba-web-app,de.aikiit.bilanzanalyser.analyse,YearlyAnalysisData.CategorySeries,0,9,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseDimension,2,42,2,2,1,9,2,2,0,2
-ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseController,4,113,4,12,1,24,5,11,1,7
+ba-web-app,de.aikiit.bilanzanalyser.analyse,YearlyAnalysisData,0,9,0,0,0,1,0,1,0,1
+ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseController,4,122,4,12,1,26,5,13,1,9
 ba-web-app,de.aikiit.bilanzanalyser.analyse,CategoryAmount,0,9,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.api,DataController,0,55,0,0,0,12,0,2,0,2
 ba-web-app,de.aikiit.bilanzanalyser.api,EntityType,2,102,2,6,1,18,2,7,0,5

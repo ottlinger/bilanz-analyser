@@ -7,73 +7,116 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 @Service
 public class AnalyseService {
 
     private final BilanzRowRepository bilanzRowRepository;
 
-<span class="fc" id="L17">    public AnalyseService(final BilanzRowRepository bilanzRowRepository) {</span>
-<span class="fc" id="L18">        this.bilanzRowRepository = bilanzRowRepository;</span>
-<span class="fc" id="L19">    }</span>
+<span class="fc" id="L23">    public AnalyseService(final BilanzRowRepository bilanzRowRepository) {</span>
+<span class="fc" id="L24">        this.bilanzRowRepository = bilanzRowRepository;</span>
+<span class="fc" id="L25">    }</span>
 
     public List&lt;String&gt; getAvailableMonths() {
-<span class="fc" id="L22">        return bilanzRowRepository.findDistinctYearAndMonth().stream()</span>
-<span class="fc" id="L23">                .map(row -&gt; YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())</span>
-<span class="fc" id="L24">                .toList();</span>
+<span class="fc" id="L28">        return bilanzRowRepository.findDistinctYearAndMonth().stream()</span>
+<span class="fc" id="L29">                .map(row -&gt; YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())</span>
+<span class="fc" id="L30">                .toList();</span>
+    }
+
+    public List&lt;CategoryAmount&gt; getMonthlyTotals() {
+<span class="nc" id="L34">        return bilanzRowRepository.sumAmountByMonth().stream()</span>
+<span class="nc" id="L35">                .map(row -&gt; new CategoryAmount(</span>
+<span class="nc" id="L36">                        YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString(),</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">                        row[2] instanceof BigDecimal bd ? bd : new BigDecimal(row[2].toString())</span>
+                ))
+<span class="nc" id="L39">                .toList();</span>
+    }
+
+    public YearlyAnalysisData getYearlyAnalysis() {
+<span class="fc" id="L43">        List&lt;Object[]&gt; rows = bilanzRowRepository.sumAmountByMonthAndCategory();</span>
+<span class="fc" id="L44">        Set&lt;String&gt; monthsSet = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L45">        Map&lt;String, Map&lt;String, BigDecimal&gt;&gt; categoryMonthMap = new TreeMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L48">            String month = YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString();</span>
+<span class="fc" id="L49">            String category = (String) row[2];</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">            BigDecimal amount = row[3] instanceof BigDecimal bd ? bd : new BigDecimal(row[3].toString());</span>
+
+<span class="fc" id="L52">            monthsSet.add(month);</span>
+<span class="fc" id="L53">            categoryMonthMap</span>
+<span class="fc" id="L54">                    .computeIfAbsent(category, k -&gt; new LinkedHashMap&lt;&gt;())</span>
+<span class="fc" id="L55">                    .put(month, amount);</span>
+<span class="fc" id="L56">        }</span>
+
+<span class="fc" id="L58">        List&lt;String&gt; months = new ArrayList&lt;&gt;(monthsSet);</span>
+<span class="fc" id="L59">        List&lt;YearlyAnalysisData.CategorySeries&gt; series = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (Map.Entry&lt;String, Map&lt;String, BigDecimal&gt;&gt; entry : categoryMonthMap.entrySet()) {</span>
+<span class="fc" id="L61">            List&lt;BigDecimal&gt; values = months.stream()</span>
+<span class="fc" id="L62">                    .map(m -&gt; entry.getValue().getOrDefault(m, BigDecimal.ZERO))</span>
+<span class="fc" id="L63">                    .toList();</span>
+<span class="fc" id="L64">            series.add(new YearlyAnalysisData.CategorySeries(entry.getKey(), values));</span>
+<span class="fc" id="L65">        }</span>
+
+<span class="fc" id="L67">        return new YearlyAnalysisData(months, series);</span>
     }
 
     public List&lt;CategoryAmount&gt; getCategoryAmountsForMonth(final String month) {
-<span class="fc" id="L28">        return getAmountsForMonth(month, AnalyseDimension.CATEGORY);</span>
+<span class="fc" id="L71">        return getAmountsForMonth(month, AnalyseDimension.CATEGORY);</span>
     }
 
     public List&lt;CategoryAmount&gt; getAmountsForMonth(final String month, final AnalyseDimension dimension) {
-<span class="fc" id="L32">        YearMonth yearMonth = YearMonth.parse(month);</span>
-<span class="fc" id="L33">        LocalDate startDate = yearMonth.atDay(1);</span>
-<span class="fc" id="L34">        LocalDate endDate = yearMonth.atEndOfMonth();</span>
+<span class="fc" id="L75">        YearMonth yearMonth = YearMonth.parse(month);</span>
+<span class="fc" id="L76">        LocalDate startDate = yearMonth.atDay(1);</span>
+<span class="fc" id="L77">        LocalDate endDate = yearMonth.atEndOfMonth();</span>
 
-<span class="fc bfc" id="L36" title="All 4 branches covered.">        List&lt;Object[]&gt; rows = switch (dimension) {</span>
-<span class="fc" id="L37">            case CATEGORY -&gt; bilanzRowRepository.sumAmountByCategoryBetween(startDate, endDate);</span>
-<span class="fc" id="L38">            case SHOP -&gt; bilanzRowRepository.sumAmountByShopBetween(startDate, endDate);</span>
-<span class="fc" id="L39">            case PAYMENT -&gt; bilanzRowRepository.sumAmountByPaymentBetween(startDate, endDate);</span>
-<span class="fc" id="L40">            case DESCRIPTION -&gt; bilanzRowRepository.sumAmountByDescriptionBetween(startDate, endDate);</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">        List&lt;Object[]&gt; rows = switch (dimension) {</span>
+<span class="fc" id="L80">            case CATEGORY -&gt; bilanzRowRepository.sumAmountByCategoryBetween(startDate, endDate);</span>
+<span class="fc" id="L81">            case SHOP -&gt; bilanzRowRepository.sumAmountByShopBetween(startDate, endDate);</span>
+<span class="fc" id="L82">            case PAYMENT -&gt; bilanzRowRepository.sumAmountByPaymentBetween(startDate, endDate);</span>
+<span class="fc" id="L83">            case DESCRIPTION -&gt; bilanzRowRepository.sumAmountByDescriptionBetween(startDate, endDate);</span>
         };
 
-<span class="fc" id="L43">        return rows.stream()</span>
-<span class="fc" id="L44">                .map(row -&gt; new CategoryAmount(</span>
+<span class="fc" id="L86">        return rows.stream()</span>
+<span class="fc" id="L87">                .map(row -&gt; new CategoryAmount(</span>
                         (String) row[0],
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                        row[1] instanceof BigDecimal bd ? bd : new BigDecimal(row[1].toString())</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                        row[1] instanceof BigDecimal bd ? bd : new BigDecimal(row[1].toString())</span>
                 ))
-<span class="fc" id="L48">                .toList();</span>
+<span class="fc" id="L91">                .toList();</span>
     }
 
     public List&lt;CategoryEntry&gt; getEntriesForMonthAndCategory(final String month, final String category) {
-<span class="fc" id="L52">        return getEntriesForMonthAndValue(month, AnalyseDimension.CATEGORY, category);</span>
+<span class="fc" id="L95">        return getEntriesForMonthAndValue(month, AnalyseDimension.CATEGORY, category);</span>
     }
 
     public List&lt;CategoryEntry&gt; getEntriesForMonthAndValue(final String month, final AnalyseDimension dimension, final String value) {
-<span class="fc" id="L56">        YearMonth yearMonth = YearMonth.parse(month);</span>
-<span class="fc" id="L57">        LocalDate startDate = yearMonth.atDay(1);</span>
-<span class="fc" id="L58">        LocalDate endDate = yearMonth.atEndOfMonth();</span>
+<span class="fc" id="L99">        YearMonth yearMonth = YearMonth.parse(month);</span>
+<span class="fc" id="L100">        LocalDate startDate = yearMonth.atDay(1);</span>
+<span class="fc" id="L101">        LocalDate endDate = yearMonth.atEndOfMonth();</span>
 
-<span class="fc bfc" id="L60" title="All 4 branches covered.">        List&lt;BilanzRowEntity&gt; entities = switch (dimension) {</span>
-<span class="fc" id="L61">            case CATEGORY -&gt; bilanzRowRepository.findByMonthAndCategory(startDate, endDate, value);</span>
-<span class="fc" id="L62">            case SHOP -&gt; bilanzRowRepository.findByMonthAndShop(startDate, endDate, value);</span>
-<span class="fc" id="L63">            case PAYMENT -&gt; bilanzRowRepository.findByMonthAndPayment(startDate, endDate, value);</span>
-<span class="fc" id="L64">            case DESCRIPTION -&gt; bilanzRowRepository.findByMonthAndDescription(startDate, endDate, value);</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">        List&lt;BilanzRowEntity&gt; entities = switch (dimension) {</span>
+<span class="fc" id="L104">            case CATEGORY -&gt; bilanzRowRepository.findByMonthAndCategory(startDate, endDate, value);</span>
+<span class="fc" id="L105">            case SHOP -&gt; bilanzRowRepository.findByMonthAndShop(startDate, endDate, value);</span>
+<span class="fc" id="L106">            case PAYMENT -&gt; bilanzRowRepository.findByMonthAndPayment(startDate, endDate, value);</span>
+<span class="fc" id="L107">            case DESCRIPTION -&gt; bilanzRowRepository.findByMonthAndDescription(startDate, endDate, value);</span>
         };
 
-<span class="fc" id="L67">        return entities.stream()</span>
-<span class="fc" id="L68">                .map(row -&gt; new CategoryEntry(</span>
-<span class="fc" id="L69">                        row.getDate(),</span>
-<span class="fc" id="L70">                        row.getAmount(),</span>
-<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                        row.getDescription() != null ? row.getDescription() : &quot;&quot;,</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">                        row.getShop() != null ? row.getShop().getName() : &quot;&quot;,</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">                        row.getPayment() != null ? row.getPayment().getName() : &quot;&quot;,</span>
-<span class="fc bfc" id="L74" title="All 2 branches covered.">                        row.getCategory() != null ? row.getCategory().getName() : &quot;&lt;empty&gt;&quot;</span>
+<span class="fc" id="L110">        return entities.stream()</span>
+<span class="fc" id="L111">                .map(row -&gt; new CategoryEntry(</span>
+<span class="fc" id="L112">                        row.getDate(),</span>
+<span class="fc" id="L113">                        row.getAmount(),</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">                        row.getDescription() != null ? row.getDescription() : &quot;&quot;,</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                        row.getShop() != null ? row.getShop().getName() : &quot;&quot;,</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                        row.getPayment() != null ? row.getPayment().getName() : &quot;&quot;,</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                        row.getCategory() != null ? row.getCategory().getName() : &quot;&lt;empty&gt;&quot;</span>
                 ))
-<span class="fc" id="L76">                .toList();</span>
+<span class="fc" id="L119">                .toList();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
