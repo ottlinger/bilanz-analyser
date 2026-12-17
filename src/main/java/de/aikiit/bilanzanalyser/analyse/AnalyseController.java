@@ -47,25 +47,42 @@ public final class AnalyseController {
 
     @GetMapping("/api/analyse/categories")
     public ResponseEntity<List<CategoryAmount>> getCategoryAmountsByMonth(@RequestParam("month") final String month) {
-        if (month == null || month.isBlank()) {
-            return ResponseEntity.badRequest().build();
-        }
-        try {
-            return ResponseEntity.ok(analyseService.getCategoryAmountsForMonth(month.trim()));
-        } catch (DateTimeParseException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return getSummaryByMonthAndDimension(month, AnalyseDimension.CATEGORY.name());
     }
 
     @GetMapping("/api/analyse/entries")
     public ResponseEntity<List<CategoryEntry>> getEntriesByMonthAndCategory(
             @RequestParam("month") final String month,
             @RequestParam("category") final String category) {
-        if (month == null || month.isBlank() || category == null || category.isBlank()) {
+        return getDetailsByMonthDimensionAndValue(month, AnalyseDimension.CATEGORY.name(), category);
+    }
+
+    @GetMapping("/api/analyse/summary")
+    public ResponseEntity<List<CategoryAmount>> getSummaryByMonthAndDimension(
+            @RequestParam("month") final String month,
+            @RequestParam(value = "dimension", defaultValue = "CATEGORY") final String dimension) {
+        var parsedDimension = AnalyseDimension.fromString(dimension);
+        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndCategory(month.trim(), category.trim()));
+            return ResponseEntity.ok(analyseService.getAmountsForMonth(month.trim(), parsedDimension.get()));
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/api/analyse/details")
+    public ResponseEntity<List<CategoryEntry>> getDetailsByMonthDimensionAndValue(
+            @RequestParam("month") final String month,
+            @RequestParam(value = "dimension", defaultValue = "CATEGORY") final String dimension,
+            @RequestParam("value") final String value) {
+        var parsedDimension = AnalyseDimension.fromString(dimension);
+        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValue(month.trim(), parsedDimension.get(), value.trim()));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }

@@ -51,7 +51,7 @@ class UploadControllerTest {
         assertEquals("upload", mav.getViewName());
         assertTrue(mav.getModel().containsKey("worksheets"));
         assertEquals("Ausgaben", mav.getModel().get("selectedWorksheet"));
-        assertEquals(10, mav.getModel().get("maxEmptyLines"));
+        assertEquals(25, mav.getModel().get("maxEmptyLines"));
     }
 
     @Test

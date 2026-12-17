@@ -100,4 +100,83 @@ class AnalyseServiceTest {
                 "Medien"
         ));
     }
+
+    @Test
+    void getAmountsForMonthSupportsShopAndPaymentDimensions() {
+        LocalDate start = LocalDate.of(2025, 3, 1);
+        LocalDate end = LocalDate.of(2025, 3, 31);
+
+        when(bilanzRowRepository.sumAmountByShopBetween(start, end)).thenReturn(List.<Object[]>of(
+                new Object[]{"Rewe", new BigDecimal("75.39")}
+        ));
+        when(bilanzRowRepository.sumAmountByPaymentBetween(start, end)).thenReturn(List.<Object[]>of(
+                new Object[]{"EC", new BigDecimal("75.39")}
+        ));
+
+        assertThat(analyseService.getAmountsForMonth("2025-03", AnalyseDimension.SHOP))
+                .containsExactly(new CategoryAmount("Rewe", new BigDecimal("75.39")));
+        assertThat(analyseService.getAmountsForMonth("2025-03", AnalyseDimension.PAYMENT))
+                .containsExactly(new CategoryAmount("EC", new BigDecimal("75.39")));
+    }
+
+    @Test
+    void getEntriesForMonthAndValueSupportsShopAndPaymentDimensions() {
+        LocalDate start = LocalDate.of(2025, 3, 1);
+        LocalDate end = LocalDate.of(2025, 3, 31);
+
+        ShopEntity shop = new ShopEntity();
+        shop.setName("Aldi");
+        PaymentEntity payment = new PaymentEntity();
+        payment.setName("Bar");
+        CategoryEntity category = new CategoryEntity();
+        category.setName("Lebensmittel");
+
+        BilanzRowEntity entity = new BilanzRowEntity();
+        entity.setDate(LocalDate.of(2025, 3, 10));
+        entity.setAmount(new BigDecimal("12.34"));
+        entity.setDescription("Obst");
+        entity.setShop(shop);
+        entity.setPayment(payment);
+        entity.setCategory(category);
+
+        when(bilanzRowRepository.findByMonthAndShop(start, end, "Aldi")).thenReturn(List.of(entity));
+        when(bilanzRowRepository.findByMonthAndPayment(start, end, "Bar")).thenReturn(List.of(entity));
+
+        assertThat(analyseService.getEntriesForMonthAndValue("2025-03", AnalyseDimension.SHOP, "Aldi"))
+                .hasSize(1)
+                .first()
+                .extracting(CategoryEntry::shop, CategoryEntry::amount)
+                .containsExactly("Aldi", new BigDecimal("12.34"));
+
+        assertThat(analyseService.getEntriesForMonthAndValue("2025-03", AnalyseDimension.PAYMENT, "Bar"))
+                .hasSize(1)
+                .first()
+                .extracting(CategoryEntry::payment, CategoryEntry::amount)
+                .containsExactly("Bar", new BigDecimal("12.34"));
+    }
+
+    @Test
+    void getAmountsAndEntriesSupportDescriptionDimension() {
+        LocalDate start = LocalDate.of(2025, 3, 1);
+        LocalDate end = LocalDate.of(2025, 3, 31);
+
+        when(bilanzRowRepository.sumAmountByDescriptionBetween(start, end)).thenReturn(List.<Object[]>of(
+                new Object[]{"Obst", new BigDecimal("12.34")}
+        ));
+
+        BilanzRowEntity entity = new BilanzRowEntity();
+        entity.setDate(LocalDate.of(2025, 3, 10));
+        entity.setAmount(new BigDecimal("12.34"));
+        entity.setDescription("Obst");
+        when(bilanzRowRepository.findByMonthAndDescription(start, end, "Obst")).thenReturn(List.of(entity));
+
+        assertThat(analyseService.getAmountsForMonth("2025-03", AnalyseDimension.DESCRIPTION))
+                .containsExactly(new CategoryAmount("Obst", new BigDecimal("12.34")));
+
+        assertThat(analyseService.getEntriesForMonthAndValue("2025-03", AnalyseDimension.DESCRIPTION, "Obst"))
+                .hasSize(1)
+                .first()
+                .extracting(CategoryEntry::description, CategoryEntry::amount)
+                .containsExactly("Obst", new BigDecimal("12.34"));
+    }
 }

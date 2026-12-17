@@ -179,4 +179,92 @@ class AnalyseControllerITest {
         mockMvc.perform(get("/api/analyse/entries").param("month", "2025-03").param("category", ""))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void apiSummaryAndDetailsSupportShopAndPaymentDimensions() throws Exception {
+        String shopSummaryResponse = mockMvc.perform(get("/api/analyse/summary")
+                        .param("month", "2025-03")
+                        .param("dimension", "SHOP"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> shopSummary = objectMapper.readValue(shopSummaryResponse, new TypeReference<>() {
+        });
+        assertThat(shopSummary).containsExactly(new CategoryAmount("Rewe", new BigDecimal("85.39")));
+
+        String paymentSummaryResponse = mockMvc.perform(get("/api/analyse/summary")
+                        .param("month", "2025-03")
+                        .param("dimension", "PAYMENT"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> paymentSummary = objectMapper.readValue(paymentSummaryResponse, new TypeReference<>() {
+        });
+        assertThat(paymentSummary).containsExactly(new CategoryAmount("EC", new BigDecimal("85.39")));
+
+        String shopDetailsResponse = mockMvc.perform(get("/api/analyse/details")
+                        .param("month", "2025-03")
+                        .param("dimension", "SHOP")
+                        .param("value", "Rewe"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryEntry> shopDetails = objectMapper.readValue(shopDetailsResponse, new TypeReference<>() {
+        });
+        assertThat(shopDetails).hasSize(3);
+
+        String paymentDetailsResponse = mockMvc.perform(get("/api/analyse/details")
+                        .param("month", "2025-03")
+                        .param("dimension", "PAYMENT")
+                        .param("value", "EC"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryEntry> paymentDetails = objectMapper.readValue(paymentDetailsResponse, new TypeReference<>() {
+        });
+        assertThat(paymentDetails).hasSize(3);
+
+        String descriptionSummaryResponse = mockMvc.perform(get("/api/analyse/summary")
+                        .param("month", "2025-03")
+                        .param("dimension", "DESCRIPTION"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> descriptionSummary = objectMapper.readValue(descriptionSummaryResponse, new TypeReference<>() {
+        });
+        assertThat(descriptionSummary).hasSize(3);
+
+        String descriptionDetailsResponse = mockMvc.perform(get("/api/analyse/details")
+                        .param("month", "2025-03")
+                        .param("dimension", "DESCRIPTION")
+                        .param("value", "Buch"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryEntry> descriptionDetails = objectMapper.readValue(descriptionDetailsResponse, new TypeReference<>() {
+        });
+        assertThat(descriptionDetails).hasSize(1);
+        assertThat(descriptionDetails.get(0).description()).isEqualTo("Buch");
+    }
+
+    @Test
+    void apiSummaryAndDetailsReturnBadRequestForInvalidDimension() throws Exception {
+        mockMvc.perform(get("/api/analyse/summary").param("month", "2025-03").param("dimension", "UNKNOWN"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/analyse/details").param("month", "2025-03").param("dimension", "UNKNOWN").param("value", "Rewe"))
+                .andExpect(status().isBadRequest());
+    }
 }

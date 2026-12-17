@@ -18,4 +18,22 @@ public interface BilanzRowRepository extends JpaRepository<BilanzRowEntity, Long
 
     @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category c WHERE b.date >= :startDate AND b.date <= :endDate AND COALESCE(c.name, '<empty>') = :category ORDER BY b.date DESC, b.id DESC")
     List<BilanzRowEntity> findByMonthAndCategory(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("category") String category);
+
+    @Query("SELECT COALESCE(s.name, '<empty>'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.shop s WHERE b.date >= :startDate AND b.date <= :endDate GROUP BY s.name ORDER BY SUM(b.amount) DESC")
+    List<Object[]> sumAmountByShopBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop s LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category WHERE b.date >= :startDate AND b.date <= :endDate AND COALESCE(s.name, '<empty>') = :shop ORDER BY b.date DESC, b.id DESC")
+    List<BilanzRowEntity> findByMonthAndShop(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("shop") String shop);
+
+    @Query("SELECT COALESCE(p.name, '<empty>'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.payment p WHERE b.date >= :startDate AND b.date <= :endDate GROUP BY p.name ORDER BY SUM(b.amount) DESC")
+    List<Object[]> sumAmountByPaymentBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment p LEFT JOIN FETCH b.category WHERE b.date >= :startDate AND b.date <= :endDate AND COALESCE(p.name, '<empty>') = :payment ORDER BY b.date DESC, b.id DESC")
+    List<BilanzRowEntity> findByMonthAndPayment(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("payment") String payment);
+
+    @Query("SELECT COALESCE(b.description, '<empty>'), SUM(b.amount) FROM BilanzRowEntity b WHERE b.date >= :startDate AND b.date <= :endDate GROUP BY b.description ORDER BY SUM(b.amount) DESC")
+    List<Object[]> sumAmountByDescriptionBetween(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category WHERE b.date >= :startDate AND b.date <= :endDate AND COALESCE(b.description, '<empty>') = :description ORDER BY b.date DESC, b.id DESC")
+    List<BilanzRowEntity> findByMonthAndDescription(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("description") String description);
 }

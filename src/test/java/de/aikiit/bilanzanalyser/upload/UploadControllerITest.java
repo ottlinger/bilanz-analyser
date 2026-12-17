@@ -55,7 +55,7 @@ class UploadControllerITest {
                 .andExpect(view().name("upload"))
                 .andExpect(model().attributeExists("worksheets"))
                 .andExpect(model().attribute("selectedWorksheet", "Ausgaben"))
-                .andExpect(model().attribute("maxEmptyLines", 10));
+                .andExpect(model().attribute("maxEmptyLines", 25));
     }
 
     @Test
@@ -111,10 +111,10 @@ class UploadControllerITest {
 
         MockMultipartFile file = new MockMultipartFile("file", "test.ods", "application/vnd.oasis.opendocument.spreadsheet", "dummy content".getBytes());
 
-        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(10))).thenThrow(new IOException("Processing error"));
+        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(25))).thenThrow(new IOException("Processing error"));
 
         mockMvc.perform(multipart("/upload").file(file).param("selectedWorksheet", "Ausgaben")).andExpect(status().isOk()).andExpect(model().attributeExists("message")).andExpect(model().attribute("message", org.hamcrest.Matchers.containsString("Upload failed")));
 
-        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(10));
+        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(25));
     }
 }

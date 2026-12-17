@@ -22,16 +22,43 @@
 <body>
 <main>
     <div class="container py-4">
-        <h2>Analyse database contents</h2>
-        <p>
-            Return to <a th:href="@{/}"><i class="bi bi-pencil-square"></i> Startpage</a> to upload data
-        </p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="mb-1">Analyse database contents</h2>
+                <p class="mb-0">
+                    Return to <a th:href="@{/}"><i class="bi bi-pencil-square"></i> Startpage</a> to upload data
+                </p>
+            </div>
+        </div>
 
-        <div class="mt-4">
-            <h3 class="mb-3">Ausgaben nach Kategorie</h3>
+        <ul class="nav nav-pills mb-4" id="dimensionNav">
+            <li class="nav-item">
+                <button type="button" class="nav-link active" data-dimension="CATEGORY">
+                    <i class="bi bi-tags me-1"></i> nach Kategorie
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" data-dimension="SHOP">
+                    <i class="bi bi-shop me-1"></i> nach Laden
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" data-dimension="PAYMENT">
+                    <i class="bi bi-credit-card me-1"></i> nach Zahlart
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link" data-dimension="DESCRIPTION">
+                    <i class="bi bi-card-text me-1"></i> nach Beschreibung
+                </button>
+            </li>
+        </ul>
+
+        <div class="mt-2">
+            <h3 id="sectionTitle" class="mb-3">Ausgaben nach Kategorie</h3>
 
             <div class="mb-4" style="max-width: 300px;">
-                <label for="monthSelect" class="form-label">Monat auswählen</label>
+                <label for="monthSelect" class="form-label">Monat auswählen (YYYY-MM)</label>
                 <select id="monthSelect" class="form-select">
                     <option th:if="${#lists.isEmpty(months)}" value="">Keine Daten vorhanden</option>
                     <option th:each="month : ${months}" th:value="${month}" th:text="${month}"></option>
@@ -44,7 +71,7 @@
 
             <div id="mainChart" style="width: 100%; max-width: 800px; height: 500px;"></div>
             <p id="chartHint" class="text-muted small d-none">
-                <i class="bi bi-info-circle"></i> Tipp: Klicken Sie auf ein Segment im Donut, um die einzelnen Buchungen dieser Kategorie anzuzeigen.
+                <i class="bi bi-info-circle"></i> Tipp: Klicken Sie auf ein Segment im Donut, um die einzelnen Buchungen anzuzeigen.
             </p>
         </div>
 
@@ -52,7 +79,8 @@
             <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="mb-0">
                     <i class="bi bi-list-ul me-1"></i>
-                    Einträge für <span id="selectedCategoryTitle" class="fw-bold"></span>
+                    Einträge für <span id="selectedFilterLabel"></span>:
+                    <span id="selectedValueTitle" class="fw-bold"></span>
                     (<span id="selectedMonthTitle"></span>)
                 </h5>
                 <div class="d-flex gap-2">
@@ -67,6 +95,7 @@
                         <th class="sortable" data-sort="date">Datum <i class="bi bi-sort-down sort-icon ms-1"></i></th>
                         <th class="sortable text-end" data-sort="amount">Betrag <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
                         <th class="sortable" data-sort="description">Beschreibung <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
+                        <th class="sortable" data-sort="category">Kategorie <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
                         <th class="sortable" data-sort="shop">Laden <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
                         <th class="sortable" data-sort="payment">Zahlart <i class="bi bi-arrow-down-up sort-icon ms-1"></i></th>
                     </tr>
@@ -76,7 +105,7 @@
                     <tr>
                         <td>Summe</td>
                         <td id="entriesTableSum" class="text-end"></td>
-                        <td colspan="3"></td>
+                        <td colspan="4"></td>
                     </tr>
                     </tfoot>
                 </table>
@@ -88,13 +117,22 @@
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/axios/axios.min.js}"></script>
 <script type="text/javascript">
+    const DIMENSIONS = {
+        CATEGORY: { title: 'Ausgaben nach Kategorie', label: 'Kategorie' },
+        SHOP: { title: 'Ausgaben nach Laden', label: 'Laden' },
+        PAYMENT: { title: 'Ausgaben nach Zahlart', label: 'Zahlart' },
+        DESCRIPTION: { title: 'Ausgaben nach Beschreibung', label: 'Beschreibung' }
+    };
+
     const monthSelect = document.getElementById('monthSelect');
+    const sectionTitle = document.getElementById('sectionTitle');
     const chartContainer = document.getElementById('mainChart');
     const chartHint = document.getElementById('chartHint');
     const noDataMessage = document.getElementById('noDataMessage');
     const entriesSection = document.getElementById('entriesSection');
     const entriesTableBody = document.getElementById('entriesTableBody');
-    const selectedCategoryTitle = document.getElementById('selectedCategoryTitle');
+    const selectedFilterLabel = document.getElementById('selectedFilterLabel');
+    const selectedValueTitle = document.getElementById('selectedValueTitle');
     const selectedMonthTitle = document.getElementById('selectedMonthTitle');
     const entriesCountBadge = document.getElementById('entriesCountBadge');
     const entriesSumBadge = document.getElementById('entriesSumBadge');
@@ -103,6 +141,7 @@
     const chart = echarts.init(chartContainer);
     const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
+    let currentDimension = 'CATEGORY';
     let currentEntries = [];
     let currentSortKey = 'date';
     let currentSortDirection = 'desc';
@@ -170,13 +209,16 @@
             const tdDescription = document.createElement('td');
             tdDescription.textContent = formatText(entry.description);
 
+            const tdCategory = document.createElement('td');
+            tdCategory.textContent = formatText(entry.category);
+
             const tdShop = document.createElement('td');
             tdShop.textContent = formatText(entry.shop);
 
             const tdPayment = document.createElement('td');
             tdPayment.textContent = formatText(entry.payment);
 
-            tr.append(tdDate, tdAmount, tdDescription, tdShop, tdPayment);
+            tr.append(tdDate, tdAmount, tdDescription, tdCategory, tdShop, tdPayment);
             entriesTableBody.appendChild(tr);
         });
 
@@ -186,25 +228,29 @@
         updateSortIcons();
     }
 
-    function loadCategoryEntries(month, category) {
-        axios.get('/api/analyse/entries', { params: { month: month, category: category } })
+    function loadDetails(month, dimension, value) {
+        axios.get('/api/analyse/details', { params: { month: month, dimension: dimension, value: value } })
             .then(response => {
                 currentEntries = response.data || [];
                 currentSortKey = 'date';
                 currentSortDirection = 'desc';
-                selectedCategoryTitle.textContent = formatText(category);
+                selectedFilterLabel.textContent = DIMENSIONS[dimension].label;
+                selectedValueTitle.textContent = formatText(value);
                 selectedMonthTitle.textContent = month;
                 renderEntriesTable();
                 entriesSection.classList.remove('d-none');
                 entriesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             })
             .catch(error => {
-                console.error('Error loading category entries:', error);
+                console.error('Error loading detail entries:', error);
             });
     }
 
-    function loadCategoryChart(month) {
+    function loadChart(month, dimension) {
         hideEntries();
+
+        const dimConfig = DIMENSIONS[dimension] || DIMENSIONS.CATEGORY;
+        sectionTitle.textContent = dimConfig.title;
 
         if (!month) {
             chart.clear();
@@ -214,7 +260,7 @@
             return;
         }
 
-        axios.get('/api/analyse/categories', { params: { month: month } })
+        axios.get('/api/analyse/summary', { params: { month: month, dimension: dimension } })
             .then(response => {
                 const data = response.data;
                 if (!data || data.length === 0) {
@@ -240,7 +286,7 @@
                 const option = {
                     title: [
                         {
-                            text: 'Ausgaben nach Kategorie (' + month + ')',
+                            text: dimConfig.title + ' (' + month + ')',
                             left: 'center'
                         },
                         {
@@ -272,7 +318,7 @@
                     },
                     series: [
                         {
-                            name: 'Kategorie',
+                            name: dimConfig.label,
                             type: 'pie',
                             radius: ['40%', '70%'],
                             center: ['50%', '50%'],
@@ -297,14 +343,23 @@
                 chart.setOption(option, true);
             })
             .catch(error => {
-                console.error('Error loading category data:', error);
+                console.error('Error loading chart data:', error);
             });
     }
 
     chart.on('click', function (params) {
         if (params.data && params.data.rawName && monthSelect.value) {
-            loadCategoryEntries(monthSelect.value, params.data.rawName);
+            loadDetails(monthSelect.value, currentDimension, params.data.rawName);
         }
+    });
+
+    document.querySelectorAll('#dimensionNav button[data-dimension]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#dimensionNav button[data-dimension]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentDimension = this.getAttribute('data-dimension');
+            loadChart(monthSelect.value, currentDimension);
+        });
     });
 
     document.querySelectorAll('th.sortable').forEach(th => {
@@ -321,7 +376,7 @@
     });
 
     monthSelect.addEventListener('change', function () {
-        loadCategoryChart(this.value);
+        loadChart(this.value, currentDimension);
     });
 
     window.addEventListener('resize', function () {
@@ -329,7 +384,7 @@
     });
 
     if (monthSelect.value) {
-        loadCategoryChart(monthSelect.value);
+        loadChart(monthSelect.value, currentDimension);
     } else {
         chartContainer.classList.add('d-none');
         chartHint.classList.add('d-none');

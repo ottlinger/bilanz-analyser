@@ -67,11 +67,11 @@
                 <label for="maxEmptyLines" class="form-label">
                     Abbruch nach leeren Zeilen:
                     <span id="maxEmptyLinesValue" class="badge bg-secondary ms-1"
-                          th:text="${maxEmptyLines != null ? maxEmptyLines : 10}">10</span>
+                          th:text="${maxEmptyLines != null ? maxEmptyLines : 25}">25</span>
                 </label>
                 <input type="range" class="form-range" id="maxEmptyLines" name="maxEmptyLines"
                        min="1" max="50" step="1"
-                       th:value="${maxEmptyLines != null ? maxEmptyLines : 10}"
+                       th:value="${maxEmptyLines != null ? maxEmptyLines : 25}"
                        oninput="document.getElementById('maxEmptyLinesValue').textContent = this.value">
             </div>
             <div class="mb-3">
