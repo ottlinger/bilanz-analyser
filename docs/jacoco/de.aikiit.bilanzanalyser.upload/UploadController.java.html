@@ -47,7 +47,7 @@ public final class UploadController {
     @PostMapping(&quot;/upload&quot;)
     public ModelAndView handleFileUpload(@RequestParam(&quot;file&quot;) final MultipartFile file,
                                          @RequestParam(&quot;selectedWorksheet&quot;) final String selectedWorksheet,
-                                         @RequestParam(value = &quot;maxEmptyLines&quot;, defaultValue = &quot;10&quot;) final int maxEmptyLines) {
+                                         @RequestParam(value = &quot;maxEmptyLines&quot;, defaultValue = &quot;25&quot;) final int maxEmptyLines) {
 
 <span class="fc" id="L52">        int effectiveMaxEmptyLines = Math.max(1, maxEmptyLines);</span>
 

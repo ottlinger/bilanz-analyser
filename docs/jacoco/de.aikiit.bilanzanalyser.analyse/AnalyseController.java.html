@@ -47,27 +47,44 @@ public final class AnalyseController {
 
     @GetMapping(&quot;/api/analyse/categories&quot;)
     public ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getCategoryAmountsByMonth(@RequestParam(&quot;month&quot;) final String month) {
-<span class="pc bpc" id="L50" title="1 of 4 branches missed.">        if (month == null || month.isBlank()) {</span>
-<span class="fc" id="L51">            return ResponseEntity.badRequest().build();</span>
-        }
-        try {
-<span class="fc" id="L54">            return ResponseEntity.ok(analyseService.getCategoryAmountsForMonth(month.trim()));</span>
-<span class="fc" id="L55">        } catch (DateTimeParseException e) {</span>
-<span class="fc" id="L56">            return ResponseEntity.badRequest().build();</span>
-        }
+<span class="fc" id="L50">        return getSummaryByMonthAndDimension(month, AnalyseDimension.CATEGORY.name());</span>
     }
 
     @GetMapping(&quot;/api/analyse/entries&quot;)
     public ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getEntriesByMonthAndCategory(
             @RequestParam(&quot;month&quot;) final String month,
             @RequestParam(&quot;category&quot;) final String category) {
-<span class="pc bpc" id="L64" title="3 of 8 branches missed.">        if (month == null || month.isBlank() || category == null || category.isBlank()) {</span>
-<span class="fc" id="L65">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L57">        return getDetailsByMonthDimensionAndValue(month, AnalyseDimension.CATEGORY.name(), category);</span>
+    }
+
+    @GetMapping(&quot;/api/analyse/summary&quot;)
+    public ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getSummaryByMonthAndDimension(
+            @RequestParam(&quot;month&quot;) final String month,
+            @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension) {
+<span class="fc" id="L64">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="pc bpc" id="L65" title="1 of 6 branches missed.">        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="fc" id="L66">            return ResponseEntity.badRequest().build();</span>
         }
         try {
-<span class="fc" id="L68">            return ResponseEntity.ok(analyseService.getEntriesForMonthAndCategory(month.trim(), category.trim()));</span>
-<span class="fc" id="L69">        } catch (DateTimeParseException e) {</span>
-<span class="fc" id="L70">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L69">            return ResponseEntity.ok(analyseService.getAmountsForMonth(month.trim(), parsedDimension.get()));</span>
+<span class="fc" id="L70">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L71">            return ResponseEntity.badRequest().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/api/analyse/details&quot;)
+    public ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getDetailsByMonthDimensionAndValue(
+            @RequestParam(&quot;month&quot;) final String month,
+            @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension,
+            @RequestParam(&quot;value&quot;) final String value) {
+<span class="fc" id="L80">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="pc bpc" id="L81" title="3 of 10 branches missed.">        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="fc" id="L82">            return ResponseEntity.badRequest().build();</span>
+        }
+        try {
+<span class="fc" id="L85">            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValue(month.trim(), parsedDimension.get(), value.trim()));</span>
+<span class="fc" id="L86">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L87">            return ResponseEntity.badRequest().build();</span>
         }
     }
 }
