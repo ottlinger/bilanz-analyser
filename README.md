@@ -1,5 +1,5 @@
 # bilanz-analyser
-Helper to analyze the local Bilanz
+Helper to analyze the local Bilanz file (idea from 2026-02-03)
 
 [![GitHub Action master branch status](https://github.com/ottlinger/bilanz-analyser/actions/workflows/maven.yml/badge.svg?branch=main)](https://github.com/ottlinger/bilanz-analyser/actions)
 
@@ -15,10 +15,10 @@ It contains a bunch of tables with certain logics. One of them is called Ausgabe
 
 # Roadmap
 
-1. ☑️ Process an ODS file and parse its rows - see issue [#3](https://github.com/ottlinger/bilanz-analyser/issues/3)
-2. ☑️ Upload an ODS file via a webform for data analysis
-3. ☑️ Load and extract its data into an in-memory-database (h2)
-4. Perform data visualisation on this database to allow drilldowns and lists in various dimensions
+1. ☑️ Process an ODS file and parse its rows - see issue [#3](https://github.com/ottlinger/bilanz-analyser/issues/3) - 2026-02
+2. ☑️ Upload an ODS file via a webform for data analysis - 2026-03
+3. ☑️ Load and extract its data into an in-memory-database (h2) - 2026-04
+4. ☑️ Perform data visualisation on this database to allow drilldowns and lists in various dimensions - 2026-12
 
 ## Bootstrap integration
 
@@ -67,7 +67,9 @@ The Apache project ECharts provides interactive visualization:
 * https://icons.getbootstrap.com/
 * download ZIP
 * put all files from the zip into [src/main/resources/static/css/icons/](./src/main/resources/static/css/icons/)
-* <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+```bash
+https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css
+```
 * Find an icon via: https://icons.getbootstrap.com/?q=file
 
 ## Favicon
