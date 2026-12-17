@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UploadController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.upload</a> &gt; <span class="el_source">UploadController.java</span></div><h1>UploadController.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.upload;
 
+import de.aikiit.bilanzanalyser.reader.BilanzOdsReader;
 import de.aikiit.bilanzanalyser.reader.BilanzRowParserResult;
 import de.aikiit.bilanzanalyser.reader.BilanzRowParserStatistic;
 import lombok.extern.log4j.Log4j2;
@@ -18,7 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-<span class="fc" id="L21">@Log4j2</span>
+<span class="fc" id="L22">@Log4j2</span>
 @RestController
 public final class UploadController {
     private static final String UPLOAD_DIR = &quot;uploads-bilanz-analyser&quot;;
@@ -29,66 +30,72 @@ public final class UploadController {
     @Value(&quot;${java.io.tmpdir}&quot;)
     private String tempDir;
 
-<span class="fc" id="L32">    public UploadController(final UploadAnalysisService uploadAnalysisService, final SourceService sourceService) {</span>
-<span class="fc" id="L33">        this.uploadAnalysisService = uploadAnalysisService;</span>
-<span class="fc" id="L34">        this.sourceService = sourceService;</span>
-<span class="fc" id="L35">    }</span>
+<span class="fc" id="L33">    public UploadController(final UploadAnalysisService uploadAnalysisService, final SourceService sourceService) {</span>
+<span class="fc" id="L34">        this.uploadAnalysisService = uploadAnalysisService;</span>
+<span class="fc" id="L35">        this.sourceService = sourceService;</span>
+<span class="fc" id="L36">    }</span>
 
     @GetMapping(&quot;/upload&quot;)
     public ModelAndView upload() {
-<span class="fc" id="L39">        ModelAndView mav = new ModelAndView(&quot;upload&quot;);</span>
-<span class="fc" id="L40">        mav.addObject(&quot;worksheets&quot;, sourceService.getSources());</span>
-<span class="fc" id="L41">        mav.addObject(&quot;selectedWorksheet&quot;, &quot;Ausgaben&quot;);</span>
-<span class="fc" id="L42">        return mav;</span>
+<span class="fc" id="L40">        ModelAndView mav = new ModelAndView(&quot;upload&quot;);</span>
+<span class="fc" id="L41">        mav.addObject(&quot;worksheets&quot;, sourceService.getSources());</span>
+<span class="fc" id="L42">        mav.addObject(&quot;selectedWorksheet&quot;, &quot;Ausgaben&quot;);</span>
+<span class="fc" id="L43">        mav.addObject(&quot;maxEmptyLines&quot;, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
+<span class="fc" id="L44">        return mav;</span>
     }
 
     @PostMapping(&quot;/upload&quot;)
-    public ModelAndView handleFileUpload(@RequestParam(&quot;file&quot;) final MultipartFile file, @RequestParam(&quot;selectedWorksheet&quot;) final String selectedWorksheet) {
+    public ModelAndView handleFileUpload(@RequestParam(&quot;file&quot;) final MultipartFile file,
+                                         @RequestParam(&quot;selectedWorksheet&quot;) final String selectedWorksheet,
+                                         @RequestParam(value = &quot;maxEmptyLines&quot;, defaultValue = &quot;10&quot;) final int maxEmptyLines) {
+
+<span class="fc" id="L52">        int effectiveMaxEmptyLines = Math.max(1, maxEmptyLines);</span>
 
         // Create ModelAndView for the &quot;upload&quot; view
-<span class="fc" id="L49">        ModelAndView mav = new ModelAndView(&quot;upload&quot;);</span>
-<span class="fc" id="L50">        mav.addObject(&quot;worksheets&quot;, sourceService.getSources());</span>
+<span class="fc" id="L55">        ModelAndView mav = new ModelAndView(&quot;upload&quot;);</span>
+<span class="fc" id="L56">        mav.addObject(&quot;worksheets&quot;, sourceService.getSources());</span>
+<span class="fc" id="L57">        mav.addObject(&quot;maxEmptyLines&quot;, effectiveMaxEmptyLines);</span>
 
         // prevent mingling with selected worksheet and properly escape user-provided value
-<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!sourceService.getSources().contains(selectedWorksheet)) {</span>
-<span class="fc" id="L54">            mav.addObject(&quot;message&quot;, &quot;Invalid worksheet selected&quot;);</span>
-<span class="fc" id="L55">            return mav;</span>
-        }
-<span class="fc" id="L57">        String escapedSelectedWorksheet = HtmlUtils.htmlEscape(selectedWorksheet);</span>
-<span class="fc" id="L58">        mav.addObject(&quot;selectedWorksheet&quot;, escapedSelectedWorksheet);</span>
-
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (file.isEmpty()) {</span>
-<span class="fc" id="L61">            mav.addObject(&quot;message&quot;, &quot;Please select a file to upload&quot;);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!sourceService.getSources().contains(selectedWorksheet)) {</span>
+<span class="fc" id="L61">            mav.addObject(&quot;message&quot;, &quot;Invalid worksheet selected&quot;);</span>
 <span class="fc" id="L62">            return mav;</span>
         }
+<span class="fc" id="L64">        String escapedSelectedWorksheet = HtmlUtils.htmlEscape(selectedWorksheet);</span>
+<span class="fc" id="L65">        mav.addObject(&quot;selectedWorksheet&quot;, escapedSelectedWorksheet);</span>
 
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!&quot;application/vnd.oasis.opendocument.spreadsheet&quot;.equals(file.getContentType())) {</span>
-<span class="fc" id="L66">            mav.addObject(&quot;message&quot;, &quot;Only ODS spreadsheet files allowed&quot;);</span>
-<span class="fc" id="L67">            return mav;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (file.isEmpty()) {</span>
+<span class="fc" id="L68">            mav.addObject(&quot;message&quot;, &quot;Please select a file to upload&quot;);</span>
+<span class="fc" id="L69">            return mav;</span>
+        }
+
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (!&quot;application/vnd.oasis.opendocument.spreadsheet&quot;.equals(file.getContentType())) {</span>
+<span class="fc" id="L73">            mav.addObject(&quot;message&quot;, &quot;Only ODS spreadsheet files allowed&quot;);</span>
+<span class="fc" id="L74">            return mav;</span>
         }
 
         try {
             // Create directory if not exists under current temp base dir
-<span class="fc" id="L72">            Path uploadDir = Paths.get(tempDir + File.separatorChar + UPLOAD_DIR);</span>
-<span class="fc" id="L73">            Files.createDirectories(uploadDir);</span>
+<span class="fc" id="L79">            Path uploadDir = Paths.get(tempDir + File.separatorChar + UPLOAD_DIR);</span>
+<span class="fc" id="L80">            Files.createDirectories(uploadDir);</span>
 
             // Save file
-<span class="fc" id="L76">            Path destination = Paths.get(uploadDir.toString(), System.currentTimeMillis() + &quot;.ods&quot;);</span>
-<span class="fc" id="L77">            file.transferTo(destination);</span>
+<span class="fc" id="L83">            Path destination = Paths.get(uploadDir.toString(), System.currentTimeMillis() + &quot;.ods&quot;);</span>
+<span class="fc" id="L84">            file.transferTo(destination);</span>
 
             // Process rows and cleanup afterwards
-<span class="fc" id="L80">            BilanzRowParserResult result = uploadAnalysisService.processFile(selectedWorksheet, destination);</span>
-<span class="fc" id="L81">            Files.delete(destination);</span>
+<span class="fc" id="L87">            BilanzRowParserResult result = uploadAnalysisService.processFile(selectedWorksheet, destination, effectiveMaxEmptyLines);</span>
+<span class="fc" id="L88">            Files.delete(destination);</span>
             // flush to DB asynchronously
-<span class="fc" id="L83">            uploadAnalysisService.flushDataIntoDatabase(result);</span>
+<span class="fc" id="L90">            uploadAnalysisService.flushDataIntoDatabase(result);</span>
 
-<span class="fc" id="L85">            mav.addObject(&quot;sucmessage&quot;, &quot;File uploaded successfully. Processed &quot; + result.rowCount() + &quot; rows in table &quot; + escapedSelectedWorksheet);</span>
-<span class="fc" id="L86">            mav.addObject(&quot;statistic&quot;, BilanzRowParserStatistic.from(result));</span>
-<span class="fc" id="L87">        } catch (IOException e) {</span>
-<span class="fc" id="L88">            log.error(e.getMessage());</span>
-<span class="fc" id="L89">            mav.addObject(&quot;message&quot;, &quot;Upload failed: &quot; + e.getMessage());</span>
-<span class="fc" id="L90">        }</span>
-<span class="fc" id="L91">        return mav;</span>
+<span class="fc" id="L92">            mav.addObject(&quot;sucmessage&quot;, &quot;File uploaded successfully. Processed &quot; + result.rowCount() + &quot; rows in table &quot; + escapedSelectedWorksheet);</span>
+<span class="fc" id="L93">            mav.addObject(&quot;statistic&quot;, BilanzRowParserStatistic.from(result));</span>
+<span class="fc" id="L94">        } catch (IOException e) {</span>
+<span class="fc" id="L95">            log.error(e.getMessage());</span>
+<span class="fc" id="L96">            mav.addObject(&quot;message&quot;, &quot;Upload failed: &quot; + e.getMessage());</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        return mav;</span>
     }
 
 }

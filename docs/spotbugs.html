@@ -79,7 +79,7 @@
 <th>Missing Classes</th></tr>
 <tr class="b">
 <td>28</td>
-<td>2</td>
+<td>3</td>
 <td>0</td>
 <td>0</td></tr></table></section><section>
 <h1>Files</h1>
@@ -88,11 +88,28 @@
 <th>Class</th>
 <th>Bugs</th></tr>
 <tr class="b">
-<td><a href="#de.aikiit.bilanzanalyser.upload.SampleDataLoader">de.aikiit.bilanzanalyser.upload.SampleDataLoader</a></td>
+<td><a href="#de.aikiit.bilanzanalyser.reader.BilanzOdsReader">de.aikiit.bilanzanalyser.reader.BilanzOdsReader</a></td>
 <td>1</td></tr>
 <tr class="a">
+<td><a href="#de.aikiit.bilanzanalyser.upload.SampleDataLoader">de.aikiit.bilanzanalyser.upload.SampleDataLoader</a></td>
+<td>1</td></tr>
+<tr class="b">
 <td><a href="#de.aikiit.bilanzanalyser.upload.UploadController">de.aikiit.bilanzanalyser.upload.UploadController</a></td>
-<td>1</td></tr></table></section><a name="de.aikiit.bilanzanalyser.upload.SampleDataLoader"></a><section>
+<td>1</td></tr></table></section><a name="de.aikiit.bilanzanalyser.reader.BilanzOdsReader"></a><section>
+<h2>de.aikiit.bilanzanalyser.reader.BilanzOdsReader</h2>
+<table class="table table-striped">
+<tr class="a">
+<th>Bug</th>
+<th>Category</th>
+<th>Details</th>
+<th>Line</th>
+<th>Priority</th></tr>
+<tr class="b">
+<td>Shared primitive variable &quot;maxEmptyLines&quot; in one thread may not yield the value of the most recent write from another thread</td>
+<td>MT_CORRECTNESS</td>
+<td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#AT_STALE_THREAD_WRITE_OF_PRIMITIVE">AT_STALE_THREAD_WRITE_OF_PRIMITIVE</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/reader/BilanzOdsReader.html#L21">21</a></td>
+<td>Medium</td></tr></table></section><a name="de.aikiit.bilanzanalyser.upload.SampleDataLoader"></a><section>
 <h2>de.aikiit.bilanzanalyser.upload.SampleDataLoader</h2>
 <table class="table table-striped">
 <tr class="a">
@@ -119,7 +136,7 @@
 <td>new de.aikiit.bilanzanalyser.upload.UploadController(UploadAnalysisService, SourceService) may expose internal representation by storing an externally mutable object into UploadController.uploadAnalysisService</td>
 <td>MALICIOUS_CODE</td>
 <td><a class="externalLink" href="https://spotbugs.readthedocs.io/en/latest/bugDescriptions.html#EI_EXPOSE_REP2">EI_EXPOSE_REP2</a></td>
-<td><a href="xref/de/aikiit/bilanzanalyser/upload/UploadController.html#L33">33</a></td>
+<td><a href="xref/de/aikiit/bilanzanalyser/upload/UploadController.html#L34">34</a></td>
 <td>Medium</td></tr></table></section>        </main>
       </div>
     </div>
