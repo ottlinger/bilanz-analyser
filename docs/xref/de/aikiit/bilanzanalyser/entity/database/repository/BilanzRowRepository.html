@@ -10,14 +10,23 @@
 <a class="jxr_linenumber" name="L2" href="#L2">2</a>   
 <a class="jxr_linenumber" name="L3" href="#L3">3</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 <a class="jxr_linenumber" name="L4" href="#L4">4</a>   <strong class="jxr_keyword">import</strong> org.springframework.data.jpa.repository.JpaRepository;
-<a class="jxr_linenumber" name="L5" href="#L5">5</a>   
-<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="BilanzRowRepository" href="../../../../../../de/aikiit/bilanzanalyser/entity/database/repository/BilanzRowRepository.html#BilanzRowRepository">BilanzRowRepository</a> <strong class="jxr_keyword">extends</strong> JpaRepository&lt;BilanzRowEntity, Long&gt; {
+<a class="jxr_linenumber" name="L5" href="#L5">5</a>   <strong class="jxr_keyword">import</strong> org.springframework.data.jpa.repository.Query;
+<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">import</strong> org.springframework.data.repository.query.Param;
 <a class="jxr_linenumber" name="L7" href="#L7">7</a>   
-<a class="jxr_linenumber" name="L8" href="#L8">8</a>       <em class="jxr_comment">/*</em>
-<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <em class="jxr_comment">    @Query("SELECT b.kategorie.name, COUNT(b) FROM BilanzRowEntity b GROUP BY b.kategorie.name")</em>
-<a class="jxr_linenumber" name="L10" href="#L10">10</a>  <em class="jxr_comment">    List&lt;Object[]&gt; countGroupedByKategorie();</em>
-<a class="jxr_linenumber" name="L11" href="#L11">11</a>  <em class="jxr_comment">     */</em>
-<a class="jxr_linenumber" name="L12" href="#L12">12</a>  }
+<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <strong class="jxr_keyword">import</strong> java.time.LocalDate;
+<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">import</strong> java.util.List;
+<a class="jxr_linenumber" name="L10" href="#L10">10</a>  
+<a class="jxr_linenumber" name="L11" href="#L11">11</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="BilanzRowRepository" href="../../../../../../de/aikiit/bilanzanalyser/entity/database/repository/BilanzRowRepository.html#BilanzRowRepository">BilanzRowRepository</a> <strong class="jxr_keyword">extends</strong> JpaRepository&lt;BilanzRowEntity, Long&gt; {
+<a class="jxr_linenumber" name="L12" href="#L12">12</a>  
+<a class="jxr_linenumber" name="L13" href="#L13">13</a>      @Query(<span class="jxr_string">"SELECT DISTINCT YEAR(b.date), MONTH(b.date) FROM BilanzRowEntity b WHERE b.date IS NOT NULL ORDER BY YEAR(b.date) DESC, MONTH(b.date) DESC"</span>)
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>      List&lt;Object[]&gt; findDistinctYearAndMonth();
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>  
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>      @Query(<span class="jxr_string">"SELECT COALESCE(c.name, '&lt;empty&gt;'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.category c WHERE b.date &gt;= :startDate AND b.date &lt;= :endDate GROUP BY c.name ORDER BY SUM(b.amount) DESC"</span>)
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>      List&lt;Object[]&gt; sumAmountByCategoryBetween(@Param(<span class="jxr_string">"startDate"</span>) LocalDate startDate, @Param(<span class="jxr_string">"endDate"</span>) LocalDate endDate);
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>  
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>      @Query(<span class="jxr_string">"SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category c WHERE b.date &gt;= :startDate AND b.date &lt;= :endDate AND COALESCE(c.name, '&lt;empty&gt;') = :category ORDER BY b.date DESC, b.id DESC"</span>)
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>      List&lt;BilanzRowEntity&gt; findByMonthAndCategory(@Param(<span class="jxr_string">"startDate"</span>) LocalDate startDate, @Param(<span class="jxr_string">"endDate"</span>) LocalDate endDate, @Param(<span class="jxr_string">"category"</span>) String category);
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2026 <a href="https://www.aiki-it.de">AIKI IT</a></div>

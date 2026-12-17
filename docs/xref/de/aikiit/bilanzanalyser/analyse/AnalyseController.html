@@ -11,39 +11,74 @@
 <a class="jxr_linenumber" name="L3" href="#L3">3</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 <a class="jxr_linenumber" name="L4" href="#L4">4</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 <a class="jxr_linenumber" name="L5" href="#L5">5</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.upload.SourceService;
-<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.CrossOrigin;
-<a class="jxr_linenumber" name="L7" href="#L7">7</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.GetMapping;
-<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.RequestMapping;
-<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.RestController;
-<a class="jxr_linenumber" name="L10" href="#L10">10</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.servlet.ModelAndView;
-<a class="jxr_linenumber" name="L11" href="#L11">11</a>  
-<a class="jxr_linenumber" name="L12" href="#L12">12</a>  <strong class="jxr_keyword">import</strong> java.util.List;
+<a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">import</strong> org.springframework.http.ResponseEntity;
+<a class="jxr_linenumber" name="L7" href="#L7">7</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.CrossOrigin;
+<a class="jxr_linenumber" name="L8" href="#L8">8</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.GetMapping;
+<a class="jxr_linenumber" name="L9" href="#L9">9</a>   <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.RequestMapping;
+<a class="jxr_linenumber" name="L10" href="#L10">10</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.RequestParam;
+<a class="jxr_linenumber" name="L11" href="#L11">11</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.bind.annotation.RestController;
+<a class="jxr_linenumber" name="L12" href="#L12">12</a>  <strong class="jxr_keyword">import</strong> org.springframework.web.servlet.ModelAndView;
 <a class="jxr_linenumber" name="L13" href="#L13">13</a>  
-<a class="jxr_linenumber" name="L14" href="#L14">14</a>  @RestController
-<a class="jxr_linenumber" name="L15" href="#L15">15</a>  @CrossOrigin <em class="jxr_comment">// allow frontend access</em>
-<a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> <a name="AnalyseController" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseController.html#AnalyseController">AnalyseController</a> {
-<a class="jxr_linenumber" name="L17" href="#L17">17</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <a name="CategoryRepository" href="../../../../de/aikiit/bilanzanalyser/entity/database/repository/CategoryRepository.html#CategoryRepository">CategoryRepository</a> categoryRepository;
-<a class="jxr_linenumber" name="L18" href="#L18">18</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <a name="SourceService" href="../../../../de/aikiit/bilanzanalyser/upload/SourceService.html#SourceService">SourceService</a> sourceService;
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>  
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>      <strong class="jxr_keyword">public</strong> <a name="AnalyseController" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseController.html#AnalyseController">AnalyseController</a>(<strong class="jxr_keyword">final</strong> <a name="CategoryRepository" href="../../../../de/aikiit/bilanzanalyser/entity/database/repository/CategoryRepository.html#CategoryRepository">CategoryRepository</a> categoryRepository, <a name="SourceService" href="../../../../de/aikiit/bilanzanalyser/upload/SourceService.html#SourceService">SourceService</a> sourceService) {
-<a class="jxr_linenumber" name="L21" href="#L21">21</a>          <strong class="jxr_keyword">this</strong>.categoryRepository = categoryRepository;
-<a class="jxr_linenumber" name="L22" href="#L22">22</a>          <strong class="jxr_keyword">this</strong>.sourceService = sourceService;
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>      }
-<a class="jxr_linenumber" name="L24" href="#L24">24</a>  
-<a class="jxr_linenumber" name="L25" href="#L25">25</a>      @GetMapping(<span class="jxr_string">"/analyse"</span>)
-<a class="jxr_linenumber" name="L26" href="#L26">26</a>      <strong class="jxr_keyword">public</strong> ModelAndView analyse() {
-<a class="jxr_linenumber" name="L27" href="#L27">27</a>          ModelAndView mav = <strong class="jxr_keyword">new</strong> ModelAndView(<span class="jxr_string">"analyse"</span>);
-<a class="jxr_linenumber" name="L28" href="#L28">28</a>          mav.addObject(<span class="jxr_string">"sources"</span>, sourceService.getSources());
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>          <strong class="jxr_keyword">return</strong> mav;
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>      }
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>  
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>      @RequestMapping(<span class="jxr_string">"/api/categories"</span>)
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>      <strong class="jxr_keyword">public</strong> List&lt;CategoryEntity&gt; getCategories() {
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>          <strong class="jxr_keyword">return</strong> categoryRepository.findAll();
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>      }
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  
+<a class="jxr_linenumber" name="L14" href="#L14">14</a>  <strong class="jxr_keyword">import</strong> java.time.format.DateTimeParseException;
+<a class="jxr_linenumber" name="L15" href="#L15">15</a>  <strong class="jxr_keyword">import</strong> java.util.List;
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>  
+<a class="jxr_linenumber" name="L17" href="#L17">17</a>  @RestController
+<a class="jxr_linenumber" name="L18" href="#L18">18</a>  @CrossOrigin <em class="jxr_comment">// allow frontend access</em>
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> <a name="AnalyseController" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseController.html#AnalyseController">AnalyseController</a> {
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <a name="CategoryRepository" href="../../../../de/aikiit/bilanzanalyser/entity/database/repository/CategoryRepository.html#CategoryRepository">CategoryRepository</a> categoryRepository;
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <a name="SourceService" href="../../../../de/aikiit/bilanzanalyser/upload/SourceService.html#SourceService">SourceService</a> sourceService;
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <a name="AnalyseService" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseService.html#AnalyseService">AnalyseService</a> analyseService;
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>  
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>      <strong class="jxr_keyword">public</strong> <a name="AnalyseController" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseController.html#AnalyseController">AnalyseController</a>(<strong class="jxr_keyword">final</strong> <a name="CategoryRepository" href="../../../../de/aikiit/bilanzanalyser/entity/database/repository/CategoryRepository.html#CategoryRepository">CategoryRepository</a> categoryRepository, <strong class="jxr_keyword">final</strong> <a name="SourceService" href="../../../../de/aikiit/bilanzanalyser/upload/SourceService.html#SourceService">SourceService</a> sourceService, <strong class="jxr_keyword">final</strong> <a name="AnalyseService" href="../../../../de/aikiit/bilanzanalyser/analyse/AnalyseService.html#AnalyseService">AnalyseService</a> analyseService) {
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>          <strong class="jxr_keyword">this</strong>.categoryRepository = categoryRepository;
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>          <strong class="jxr_keyword">this</strong>.sourceService = sourceService;
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>          <strong class="jxr_keyword">this</strong>.analyseService = analyseService;
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>      }
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>  
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>      @GetMapping({<span class="jxr_string">"/analyse"</span>, <span class="jxr_string">"/analyse.html"</span>})
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>      <strong class="jxr_keyword">public</strong> ModelAndView analyse() {
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>          ModelAndView mav = <strong class="jxr_keyword">new</strong> ModelAndView(<span class="jxr_string">"analyse"</span>);
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>          mav.addObject(<span class="jxr_string">"sources"</span>, sourceService.getSources());
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>          mav.addObject(<span class="jxr_string">"months"</span>, analyseService.getAvailableMonths());
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>          <strong class="jxr_keyword">return</strong> mav;
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>      }
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>  
-<a class="jxr_linenumber" name="L38" href="#L38">38</a>  }
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>      @RequestMapping(<span class="jxr_string">"/api/categories"</span>)
+<a class="jxr_linenumber" name="L39" href="#L39">39</a>      <strong class="jxr_keyword">public</strong> List&lt;CategoryEntity&gt; getCategories() {
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>          <strong class="jxr_keyword">return</strong> categoryRepository.findAll();
+<a class="jxr_linenumber" name="L41" href="#L41">41</a>      }
+<a class="jxr_linenumber" name="L42" href="#L42">42</a>  
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>      @GetMapping(<span class="jxr_string">"/api/analyse/months"</span>)
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>      <strong class="jxr_keyword">public</strong> List&lt;String&gt; getAvailableMonths() {
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>          <strong class="jxr_keyword">return</strong> analyseService.getAvailableMonths();
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>      }
+<a class="jxr_linenumber" name="L47" href="#L47">47</a>  
+<a class="jxr_linenumber" name="L48" href="#L48">48</a>      @GetMapping(<span class="jxr_string">"/api/analyse/categories"</span>)
+<a class="jxr_linenumber" name="L49" href="#L49">49</a>      <strong class="jxr_keyword">public</strong> ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getCategoryAmountsByMonth(@RequestParam(<span class="jxr_string">"month"</span>) <strong class="jxr_keyword">final</strong> String month) {
+<a class="jxr_linenumber" name="L50" href="#L50">50</a>          <strong class="jxr_keyword">if</strong> (month == <strong class="jxr_keyword">null</strong> || month.isBlank()) {
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>          }
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>          <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getCategoryAmountsForMonth(month.trim()));
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>          } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>          }
+<a class="jxr_linenumber" name="L58" href="#L58">58</a>      }
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>  
+<a class="jxr_linenumber" name="L60" href="#L60">60</a>      @GetMapping(<span class="jxr_string">"/api/analyse/entries"</span>)
+<a class="jxr_linenumber" name="L61" href="#L61">61</a>      <strong class="jxr_keyword">public</strong> ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getEntriesByMonthAndCategory(
+<a class="jxr_linenumber" name="L62" href="#L62">62</a>              @RequestParam(<span class="jxr_string">"month"</span>) <strong class="jxr_keyword">final</strong> String month,
+<a class="jxr_linenumber" name="L63" href="#L63">63</a>              @RequestParam(<span class="jxr_string">"category"</span>) <strong class="jxr_keyword">final</strong> String category) {
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>          <strong class="jxr_keyword">if</strong> (month == <strong class="jxr_keyword">null</strong> || month.isBlank() || category == <strong class="jxr_keyword">null</strong> || category.isBlank()) {
+<a class="jxr_linenumber" name="L65" href="#L65">65</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
+<a class="jxr_linenumber" name="L66" href="#L66">66</a>          }
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>          <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getEntriesForMonthAndCategory(month.trim(), category.trim()));
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>          } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>          }
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>      }
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2026 <a href="https://www.aiki-it.de">AIKI IT</a></div>
