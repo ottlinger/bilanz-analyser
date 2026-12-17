@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.upload;
 
+import de.aikiit.bilanzanalyser.reader.BilanzOdsReader;
 import de.aikiit.bilanzanalyser.reader.BilanzRowParserResult;
 import de.aikiit.bilanzanalyser.reader.BilanzRowParserStatistic;
 import lombok.extern.log4j.Log4j2;
@@ -39,15 +40,21 @@ public final class UploadController {
         ModelAndView mav = new ModelAndView("upload");
         mav.addObject("worksheets", sourceService.getSources());
         mav.addObject("selectedWorksheet", "Ausgaben");
+        mav.addObject("maxEmptyLines", BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);
         return mav;
     }
 
     @PostMapping("/upload")
-    public ModelAndView handleFileUpload(@RequestParam("file") final MultipartFile file, @RequestParam("selectedWorksheet") final String selectedWorksheet) {
+    public ModelAndView handleFileUpload(@RequestParam("file") final MultipartFile file,
+                                         @RequestParam("selectedWorksheet") final String selectedWorksheet,
+                                         @RequestParam(value = "maxEmptyLines", defaultValue = "10") final int maxEmptyLines) {
+
+        int effectiveMaxEmptyLines = Math.max(1, maxEmptyLines);
 
         // Create ModelAndView for the "upload" view
         ModelAndView mav = new ModelAndView("upload");
         mav.addObject("worksheets", sourceService.getSources());
+        mav.addObject("maxEmptyLines", effectiveMaxEmptyLines);
 
         // prevent mingling with selected worksheet and properly escape user-provided value
         if (!sourceService.getSources().contains(selectedWorksheet)) {
@@ -77,7 +84,7 @@ public final class UploadController {
             file.transferTo(destination);
 
             // Process rows and cleanup afterwards
-            BilanzRowParserResult result = uploadAnalysisService.processFile(selectedWorksheet, destination);
+            BilanzRowParserResult result = uploadAnalysisService.processFile(selectedWorksheet, destination, effectiveMaxEmptyLines);
             Files.delete(destination);
             // flush to DB asynchronously
             uploadAnalysisService.flushDataIntoDatabase(result);

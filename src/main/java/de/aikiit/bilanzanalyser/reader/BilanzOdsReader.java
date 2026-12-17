@@ -1,7 +1,6 @@
 package de.aikiit.bilanzanalyser.reader;
 
 import de.aikiit.bilanzanalyser.entity.BilanzRow;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.odftoolkit.odfdom.doc.OdfSpreadsheetDocument;
@@ -20,12 +19,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static de.aikiit.bilanzanalyser.reader.BilanzRowParser.fromOdfTableRow;
 
 @Data
-@AllArgsConstructor
 @Log4j2
 public final class BilanzOdsReader {
 
+    public static final int DEFAULT_MAX_EMPTY_LINES = 10;
+
     private String tableName;
     private Path source;
+    private int maxEmptyLines;
+
+    public BilanzOdsReader(final String tableName, final Path source) {
+        this(tableName, source, DEFAULT_MAX_EMPTY_LINES);
+    }
+
+    public BilanzOdsReader(final String tableName, final Path source, final int maxEmptyLines) {
+        this.tableName = tableName;
+        this.source = source;
+        this.maxEmptyLines = Math.max(1, maxEmptyLines);
+    }
 
     /**
      * Parses the given tableName in the configured ODS file.
@@ -53,9 +64,8 @@ public final class BilanzOdsReader {
             for (int rowCount = 0; rowCount < table.getRowCount(); rowCount++) {
                 OdfTableRow row = table.getRowByIndex(rowCount);
 
-                // only allow 5 empty rows in a row
-                if (counter.get() == 5) {
-                    log.info("STOPPING due to too many empty lines after having read {} non-empty rows.", readRows.get());
+                if (counter.get() >= this.maxEmptyLines) {
+                    log.info("STOPPING due to too many empty lines ({}) after having read {} non-empty rows.", this.maxEmptyLines, readRows.get());
                     break;
                 }
 

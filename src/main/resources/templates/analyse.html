@@ -31,7 +31,7 @@
             <h3 class="mb-3">Ausgaben nach Kategorie</h3>
 
             <div class="mb-4" style="max-width: 300px;">
-                <label for="monthSelect" class="form-label">Monat auswählen (YYYY-MM)</label>
+                <label for="monthSelect" class="form-label">Monat auswählen</label>
                 <select id="monthSelect" class="form-select">
                     <option th:if="${#lists.isEmpty(months)}" value="">Keine Daten vorhanden</option>
                     <option th:each="month : ${months}" th:value="${month}" th:text="${month}"></option>

@@ -51,6 +51,7 @@ class UploadControllerTest {
         assertEquals("upload", mav.getViewName());
         assertTrue(mav.getModel().containsKey("worksheets"));
         assertEquals("Ausgaben", mav.getModel().get("selectedWorksheet"));
+        assertEquals(10, mav.getModel().get("maxEmptyLines"));
     }
 
     @Test
@@ -62,16 +63,17 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class))).thenReturn(new BilanzRowParserResult(1, 42, Collections.emptyList()));
+        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(15))).thenReturn(new BilanzRowParserResult(1, 42, Collections.emptyList()));
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben");
+        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 15);
 
         assertEquals("upload", mav.getViewName());
         assertTrue(mav.getModel().containsKey("sucmessage"));
         assertTrue(((String) mav.getModel().get("sucmessage")).contains("42"));
         assertTrue(mav.getModel().containsKey("statistic"));
+        assertEquals(15, mav.getModel().get("maxEmptyLines"));
 
-        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class));
+        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(15));
     }
 
     @Test
@@ -83,7 +85,7 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "INVALID");
+        ModelAndView mav = uploadController.handleFileUpload(file, "INVALID", 10);
 
         assertEquals("upload", mav.getViewName());
         assertEquals("Invalid worksheet selected", mav.getModel().get("message"));
@@ -100,7 +102,7 @@ class UploadControllerTest {
                 new byte[0]
         );
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben");
+        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
 
         assertEquals("Please select a file to upload", mav.getModel().get("message"));
         verifyNoInteractions(uploadAnalysisService);
@@ -115,7 +117,7 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben");
+        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
 
         assertEquals("Only ODS spreadsheet files allowed", mav.getModel().get("message"));
         verifyNoInteractions(uploadAnalysisService);
@@ -130,12 +132,12 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class)))
+        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(10)))
                 .thenThrow(new IOException("Processing error"));
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben");
+        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
 
         assertTrue(((String) mav.getModel().get("message")).contains("Upload failed"));
-        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class));
+        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(10));
     }
 }

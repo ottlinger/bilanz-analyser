@@ -58,13 +58,26 @@
                 <select class="form-select" name="selectedWorksheet" id="selectedWorksheet">
                     <option th:each="worksheet : ${worksheets}"
                             th:value="${worksheet}"
-                            th:text="${worksheet}">}"
-                        th:selected="${worksheet == selectedWorksheet}">
+                            th:text="${worksheet}"
+                            th:selected="${worksheet == selectedWorksheet}">
                     </option>
                 </select>
             </div>
-            <label for="file-upload">Dateiauswahl</label>
-            <input type="file" class="classform-control-file" name="file" id="file-upload">
+            <div class="mb-3" style="max-width: 400px;">
+                <label for="maxEmptyLines" class="form-label">
+                    Abbruch nach leeren Zeilen:
+                    <span id="maxEmptyLinesValue" class="badge bg-secondary ms-1"
+                          th:text="${maxEmptyLines != null ? maxEmptyLines : 10}">10</span>
+                </label>
+                <input type="range" class="form-range" id="maxEmptyLines" name="maxEmptyLines"
+                       min="1" max="50" step="1"
+                       th:value="${maxEmptyLines != null ? maxEmptyLines : 10}"
+                       oninput="document.getElementById('maxEmptyLinesValue').textContent = this.value">
+            </div>
+            <div class="mb-3">
+                <label for="file-upload">Dateiauswahl</label>
+                <input type="file" class="form-control" name="file" id="file-upload">
+            </div>
         </div>
         <button type="submit" class="btn btn-primary">Upload</button>
     </form>

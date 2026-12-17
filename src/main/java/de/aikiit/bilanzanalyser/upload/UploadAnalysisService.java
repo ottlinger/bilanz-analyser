@@ -50,7 +50,11 @@ public class UploadAnalysisService {
      * @throws IOException in case of I/O problems.
      */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet) throws IOException {
-        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet);
+        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);
+    }
+
+    BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet, final int maxEmptyLines) throws IOException {
+        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);
         return reader.extractData();
     }
 
