@@ -22,7 +22,7 @@ It contains a bunch of tables with certain logics. One of them is called Ausgabe
 
 ## Bootstrap integration
 
-* Latest Bootstrap version: **5.3.9** (released 2024-12-11)
+* Latest Bootstrap version: **5.3.9**
 * Bootstrap documentation: https://getbootstrap.com/docs/5.3/getting-started/download/
 * In *src/main/resources/static* all Bootstrap CSS and JS files are pre-integrated
 
