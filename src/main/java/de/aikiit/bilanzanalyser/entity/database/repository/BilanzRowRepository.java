@@ -36,4 +36,7 @@ public interface BilanzRowRepository extends JpaRepository<BilanzRowEntity, Long
 
     @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category WHERE b.date >= :startDate AND b.date <= :endDate AND COALESCE(b.description, '<empty>') = :description ORDER BY b.date DESC, b.id DESC")
     List<BilanzRowEntity> findByMonthAndDescription(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("description") String description);
+
+    @Query("SELECT b FROM BilanzRowEntity b LEFT JOIN FETCH b.shop LEFT JOIN FETCH b.payment LEFT JOIN FETCH b.category LEFT JOIN FETCH b.source ORDER BY b.date DESC, b.id DESC")
+    List<BilanzRowEntity> findAllWithRelations();
 }

@@ -42,7 +42,7 @@
         <div class="row align-items-md-stretch">
             <div class="col-md-6">
                 <div class="h-100 p-5 text-bg-dark rounded-3">
-                    <h3 class="mb-3">Derzeit bekannte Daten</h3>
+                    <h3 class="mb-3" id="dataItemsHeading">Derzeit bekannte Daten</h3>
                     <ul id="dataItemList"></ul>
                     <button class="btn btn-outline-secondary" type="button" onclick="loadDataItems()">Nachladen</button>
                 </div>
@@ -54,13 +54,13 @@
                     <a th:href="@{/analyse}">
                         <button class="btn btn-outline-secondary" type="button">Analyse starten</button>
                     </a>
-                    <div id="mainChart" style="width: 600px;height:400px;"></div>
+                    <div id="mainChart" class="mt-3" style="width: 100%; height: 320px;"></div>
                 </div>
             </div>
         </div>
 
         <footer class="pt-3 mt-4 text-body-secondary border-top">
-            &copy; <span th:text="${T(java.time.Year).now()}"></span> <a href="https://www.aiki-it.de" target="_blank">AIKI IT</a>
+            &copy; <span th:text="${T(java.time.Year).now()}"></span> <a href="https://www.aikiit.de" target="_blank">AIKI IT</a>
         </footer>
     </div>
 </main>
@@ -68,6 +68,79 @@
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/axios/axios.min.js}"></script>
 <script>
+    const chart = echarts.init(document.getElementById('mainChart'));
+    const barColors = ['#0d6efd', '#198754', '#fd7e14', '#6f42c1', '#20c997'];
+
+    function renderChart(data) {
+        const reversed = [...data].reverse();
+        const categories = reversed.map(item => item.name);
+        const seriesData = reversed.map((item, idx) => ({
+            value: item.value > 0 ? item.value : 0.5,
+            rawValue: item.value,
+            itemStyle: {
+                color: barColors[idx % barColors.length],
+                borderRadius: [0, 6, 6, 0]
+            }
+        }));
+
+        const option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: function (params) {
+                    const p = params[0];
+                    return p.name + ': <b>' + p.data.rawValue + '</b>';
+                }
+            },
+            grid: {
+                left: 16,
+                right: 48,
+                top: 16,
+                bottom: 24,
+                containLabel: true
+            },
+            xAxis: {
+                type: 'log',
+                min: 1,
+                axisLabel: {
+                    formatter: function (val) {
+                        return val;
+                    }
+                }
+            },
+            yAxis: {
+                type: 'category',
+                data: categories
+            },
+            series: [
+                {
+                    name: 'Database entries',
+                    type: 'bar',
+                    barMaxWidth: 28,
+                    cursor: 'pointer',
+                    label: {
+                        show: true,
+                        position: 'right',
+                        fontWeight: 'bold',
+                        formatter: function (params) {
+                            return params.data.rawValue;
+                        }
+                    },
+                    data: seriesData
+                }
+            ]
+        };
+
+        chart.setOption(option, true);
+    }
+
+    chart.on('click', function (params) {
+        if (params.name) {
+            const typeSlug = params.name.toLowerCase().replace(/\s+/g, '-');
+            window.location.href = '/entities?type=' + encodeURIComponent(typeSlug);
+        }
+    });
+
     async function loadDataItems() {
         try {
             const response = await axios.get('/api/dataitems');
@@ -76,101 +149,27 @@
             const list = document.getElementById('dataItemList');
             list.innerHTML = '';
 
+            let totalCount = 0;
             data.forEach(item => {
-                const key = item.name;
-                const value = item.value;
+                totalCount += Number(item.value) || 0;
                 const li = document.createElement('li');
-                li.textContent = key + ": " + value;
-
+                li.textContent = item.name + ': ' + item.value;
                 list.appendChild(li);
             });
 
+            document.getElementById('dataItemsHeading').textContent = 'Derzeit bekannte Daten: ' + totalCount;
+
+            renderChart(data);
         } catch (error) {
             console.error('Error loading data items:', error);
         }
     }
 
+    window.addEventListener('resize', function () {
+        chart.resize();
+    });
+
     window.onload = loadDataItems;
-
-    // load graph
-    axios.get("/api/dataitems")
-        .then(response => {
-            const data = response.data;
-
-            const products = data.map(item => item.name);
-            const amounts = data.map(item => item.amount);
-
-            const chart = echarts.init(document.getElementById('mainChart'));
-
-            let option;
-            option = {
-                tooltip: {
-                    trigger: 'item'
-                },
-                legend: {
-                    top: '5%',
-                    left: 'center'
-                },
-                series: [
-                    {
-                        name: 'Database entries',
-                        type: 'pie',
-                        radius: ['40%', '70%'],
-                        center: ['50%', '70%'],
-                        // adjust the start and end angle
-                        startAngle: 180,
-                        endAngle: 360,
-                        data: data
-                    }
-                ]
-            };
-
-            option && chart.setOption(option);
-        })
-        .catch(error => {
-            console.error("Error loading data for graph:", error);
-        });
-
-    // load graph
-    /*
-    const response = axios.get('/api/dataitems');
-    const data = response.data;
-
-    const products = data.map(item => item.name);
-    const amounts = data.map(item => item.value);
-    var chartDom = document.getElementById('mainChart');
-    var myChart = echarts.init(chartDom);
-    var option;
-    option = {
-        tooltip: {
-            trigger: 'item'
-        },
-        legend: {
-            top: '5%',
-            left: 'center'
-        },
-        series: [
-            {
-                name: 'Database entries',
-                type: 'pie',
-                radius: ['40%', '70%'],
-                center: ['50%', '70%'],
-                // adjust the start and end angle
-                startAngle: 180,
-                endAngle: 360,
-                data: [
-                    { value: 1048, name: 'Search Engine' },
-                    { value: 735, name: 'Direct' },
-                    { value: 580, name: 'Email' },
-                    { value: 484, name: 'Union Ads' },
-                    { value: 300, name: 'Video Ads' }
-                ]
-            }
-        ]
-    };
-
-    option && myChart.setOption(option);
-*/
 </script>
 </body>
 </html>

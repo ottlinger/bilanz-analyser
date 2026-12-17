@@ -58,7 +58,7 @@
             <h3 id="sectionTitle" class="mb-3">Ausgaben nach Kategorie</h3>
 
             <div class="mb-4" style="max-width: 300px;">
-                <label for="monthSelect" class="form-label">Monat auswählen (YYYY-MM)</label>
+                <label for="monthSelect" class="form-label">Monat auswählen</label>
                 <select id="monthSelect" class="form-select">
                     <option th:if="${#lists.isEmpty(months)}" value="">Keine Daten vorhanden</option>
                     <option th:each="month : ${months}" th:value="${month}" th:text="${month}"></option>
@@ -143,6 +143,8 @@
 
     let currentDimension = 'CATEGORY';
     let currentEntries = [];
+    let currentChartData = [];
+    let currentTotalSum = 0;
     let currentSortKey = 'date';
     let currentSortDirection = 'desc';
 
@@ -283,6 +285,9 @@
                     value: item.value
                 }));
 
+                currentChartData = chartData;
+                currentTotalSum = totalMonthSum;
+
                 const option = {
                     title: [
                         {
@@ -291,7 +296,7 @@
                         },
                         {
                             text: euroFormatter.format(totalMonthSum),
-                            subtext: 'Gesamtsumme',
+                            subtext: '',
                             left: 'center',
                             top: 'center',
                             itemGap: 4,
@@ -301,7 +306,7 @@
                                 color: '#212529'
                             },
                             subtextStyle: {
-                                fontSize: 12,
+                                fontSize: 14,
                                 color: '#6c757d'
                             }
                         }
@@ -351,6 +356,26 @@
         if (params.data && params.data.rawName && monthSelect.value) {
             loadDetails(monthSelect.value, currentDimension, params.data.rawName);
         }
+    });
+
+    chart.on('legendselectchanged', function (params) {
+        const selectedSum = currentChartData.reduce((sum, item) => {
+            const isSelected = params.selected[item.name] !== false;
+            return isSelected ? sum + (Number(item.value) || 0) : sum;
+        }, 0);
+
+        const formattedSelected = euroFormatter.format(selectedSum);
+        const formattedTotal = euroFormatter.format(currentTotalSum);
+
+        chart.setOption({
+            title: [
+                {},
+                {
+                    text: formattedSelected,
+                    subtext: formattedSelected === formattedTotal ? '' : formattedTotal
+                }
+            ]
+        });
     });
 
     document.querySelectorAll('#dimensionNav button[data-dimension]').forEach(btn => {
