@@ -187,7 +187,24 @@
 <a class="jxr_linenumber" name="L179" href="#L179">179</a>                 .extracting(CategoryEntry::description, CategoryEntry::amount)
 <a class="jxr_linenumber" name="L180" href="#L180">180</a>                 .containsExactly(<span class="jxr_string">"Obst"</span>, <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"12.34"</span>));
 <a class="jxr_linenumber" name="L181" href="#L181">181</a>     }
-<a class="jxr_linenumber" name="L182" href="#L182">182</a> }
+<a class="jxr_linenumber" name="L182" href="#L182">182</a> 
+<a class="jxr_linenumber" name="L183" href="#L183">183</a>     @Test
+<a class="jxr_linenumber" name="L184" href="#L184">184</a>     <strong class="jxr_keyword">void</strong> getYearlyAnalysisGroupsByMonthAndCategoryWithZeroFill() {
+<a class="jxr_linenumber" name="L185" href="#L185">185</a>         when(bilanzRowRepository.sumAmountByMonthAndCategory()).thenReturn(List.of(
+<a class="jxr_linenumber" name="L186" href="#L186">186</a>                 <strong class="jxr_keyword">new</strong> Object[]{2025, 1, <span class="jxr_string">"Lebensmittel"</span>, <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"100.00"</span>)},
+<a class="jxr_linenumber" name="L187" href="#L187">187</a>                 <strong class="jxr_keyword">new</strong> Object[]{2025, 2, <span class="jxr_string">"Lebensmittel"</span>, <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"120.00"</span>)},
+<a class="jxr_linenumber" name="L188" href="#L188">188</a>                 <strong class="jxr_keyword">new</strong> Object[]{2025, 2, <span class="jxr_string">"Medien"</span>, <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"25.50"</span>)}
+<a class="jxr_linenumber" name="L189" href="#L189">189</a>         ));
+<a class="jxr_linenumber" name="L190" href="#L190">190</a> 
+<a class="jxr_linenumber" name="L191" href="#L191">191</a>         YearlyAnalysisData result = analyseService.getYearlyAnalysis();
+<a class="jxr_linenumber" name="L192" href="#L192">192</a> 
+<a class="jxr_linenumber" name="L193" href="#L193">193</a>         assertThat(result.months()).containsExactly(<span class="jxr_string">"2025-01"</span>, <span class="jxr_string">"2025-02"</span>);
+<a class="jxr_linenumber" name="L194" href="#L194">194</a>         assertThat(result.series()).containsExactly(
+<a class="jxr_linenumber" name="L195" href="#L195">195</a>                 <strong class="jxr_keyword">new</strong> YearlyAnalysisData.CategorySeries(<span class="jxr_string">"Lebensmittel"</span>, List.of(<strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"100.00"</span>), <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"120.00"</span>))),
+<a class="jxr_linenumber" name="L196" href="#L196">196</a>                 <strong class="jxr_keyword">new</strong> YearlyAnalysisData.CategorySeries(<span class="jxr_string">"Medien"</span>, List.of(BigDecimal.ZERO, <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"25.50"</span>)))
+<a class="jxr_linenumber" name="L197" href="#L197">197</a>         );
+<a class="jxr_linenumber" name="L198" href="#L198">198</a>     }
+<a class="jxr_linenumber" name="L199" href="#L199">199</a> }
 </pre>
 <hr/>
 <div id="footer">© 2026 <a href="https://www.aiki-it.de">AIKI IT</a></div>

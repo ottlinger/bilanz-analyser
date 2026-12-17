@@ -275,7 +275,39 @@
 <a class="jxr_linenumber" name="L267" href="#L267">267</a>         mockMvc.perform(get(<span class="jxr_string">"/api/analyse/details"</span>).param(<span class="jxr_string">"month"</span>, <span class="jxr_string">"2025-03"</span>).param(<span class="jxr_string">"dimension"</span>, <span class="jxr_string">"UNKNOWN"</span>).param(<span class="jxr_string">"value"</span>, <span class="jxr_string">"Rewe"</span>))
 <a class="jxr_linenumber" name="L268" href="#L268">268</a>                 .andExpect(status().isBadRequest());
 <a class="jxr_linenumber" name="L269" href="#L269">269</a>     }
-<a class="jxr_linenumber" name="L270" href="#L270">270</a> }
+<a class="jxr_linenumber" name="L270" href="#L270">270</a> 
+<a class="jxr_linenumber" name="L271" href="#L271">271</a>     @Test
+<a class="jxr_linenumber" name="L272" href="#L272">272</a>     <strong class="jxr_keyword">void</strong> apiYearlyReturnsMonthlyCategoryTrends() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L273" href="#L273">273</a>         String response = mockMvc.perform(get(<span class="jxr_string">"/api/analyse/yearly"</span>))
+<a class="jxr_linenumber" name="L274" href="#L274">274</a>                 .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L275" href="#L275">275</a>                 .andReturn()
+<a class="jxr_linenumber" name="L276" href="#L276">276</a>                 .getResponse()
+<a class="jxr_linenumber" name="L277" href="#L277">277</a>                 .getContentAsString();
+<a class="jxr_linenumber" name="L278" href="#L278">278</a> 
+<a class="jxr_linenumber" name="L279" href="#L279">279</a>         YearlyAnalysisData yearly = objectMapper.readValue(response, YearlyAnalysisData.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L280" href="#L280">280</a> 
+<a class="jxr_linenumber" name="L281" href="#L281">281</a>         assertThat(yearly.months()).containsExactly(<span class="jxr_string">"2025-02"</span>, <span class="jxr_string">"2025-03"</span>);
+<a class="jxr_linenumber" name="L282" href="#L282">282</a>         assertThat(yearly.series()).hasSize(2);
+<a class="jxr_linenumber" name="L283" href="#L283">283</a>         assertThat(yearly.series().get(0).name()).isEqualTo(<span class="jxr_string">"Lebensmittel"</span>);
+<a class="jxr_linenumber" name="L284" href="#L284">284</a>         assertThat(yearly.series().get(0).data()).containsExactly(<strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"0"</span>), <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"55.40"</span>));
+<a class="jxr_linenumber" name="L285" href="#L285">285</a>         assertThat(yearly.series().get(1).name()).isEqualTo(<span class="jxr_string">"Medien"</span>);
+<a class="jxr_linenumber" name="L286" href="#L286">286</a>         assertThat(yearly.series().get(1).data()).containsExactly(<strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"100.00"</span>), <strong class="jxr_keyword">new</strong> BigDecimal(<span class="jxr_string">"29.99"</span>));
+<a class="jxr_linenumber" name="L287" href="#L287">287</a>     }
+<a class="jxr_linenumber" name="L288" href="#L288">288</a> 
+<a class="jxr_linenumber" name="L289" href="#L289">289</a>     @Test
+<a class="jxr_linenumber" name="L290" href="#L290">290</a>     <strong class="jxr_keyword">void</strong> yearlyAnalysePageRenders() <strong class="jxr_keyword">throws</strong> Exception {
+<a class="jxr_linenumber" name="L291" href="#L291">291</a>         <strong class="jxr_keyword">for</strong> (String path : List.of(<span class="jxr_string">"/yearly-analyse"</span>, <span class="jxr_string">"/yearly-analyse.html"</span>)) {
+<a class="jxr_linenumber" name="L292" href="#L292">292</a>             String html = mockMvc.perform(get(path))
+<a class="jxr_linenumber" name="L293" href="#L293">293</a>                     .andExpect(status().isOk())
+<a class="jxr_linenumber" name="L294" href="#L294">294</a>                     .andExpect(view().name(<span class="jxr_string">"yearly-analyse"</span>))
+<a class="jxr_linenumber" name="L295" href="#L295">295</a>                     .andReturn()
+<a class="jxr_linenumber" name="L296" href="#L296">296</a>                     .getResponse()
+<a class="jxr_linenumber" name="L297" href="#L297">297</a>                     .getContentAsString();
+<a class="jxr_linenumber" name="L298" href="#L298">298</a> 
+<a class="jxr_linenumber" name="L299" href="#L299">299</a>             assertThat(html).contains(<span class="jxr_string">"id=\&quot;yearlyChart\&quot;"</span>);
+<a class="jxr_linenumber" name="L300" href="#L300">300</a>         }
+<a class="jxr_linenumber" name="L301" href="#L301">301</a>     }
+<a class="jxr_linenumber" name="L302" href="#L302">302</a> }
 </pre>
 <hr/>
 <div id="footer">© 2026 <a href="https://www.aiki-it.de">AIKI IT</a></div>
