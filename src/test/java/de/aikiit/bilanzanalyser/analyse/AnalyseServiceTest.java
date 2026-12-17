@@ -179,4 +179,21 @@ class AnalyseServiceTest {
                 .extracting(CategoryEntry::description, CategoryEntry::amount)
                 .containsExactly("Obst", new BigDecimal("12.34"));
     }
+
+    @Test
+    void getYearlyAnalysisGroupsByMonthAndCategoryWithZeroFill() {
+        when(bilanzRowRepository.sumAmountByMonthAndCategory()).thenReturn(List.of(
+                new Object[]{2025, 1, "Lebensmittel", new BigDecimal("100.00")},
+                new Object[]{2025, 2, "Lebensmittel", new BigDecimal("120.00")},
+                new Object[]{2025, 2, "Medien", new BigDecimal("25.50")}
+        ));
+
+        YearlyAnalysisData result = analyseService.getYearlyAnalysis();
+
+        assertThat(result.months()).containsExactly("2025-01", "2025-02");
+        assertThat(result.series()).containsExactly(
+                new YearlyAnalysisData.CategorySeries("Lebensmittel", List.of(new BigDecimal("100.00"), new BigDecimal("120.00"))),
+                new YearlyAnalysisData.CategorySeries("Medien", List.of(BigDecimal.ZERO, new BigDecimal("25.50")))
+        );
+    }
 }

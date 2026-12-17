@@ -35,6 +35,11 @@ public final class AnalyseController {
         return mav;
     }
 
+    @GetMapping({"/yearly-analyse", "/yearly-analyse.html"})
+    public ModelAndView yearlyAnalyse() {
+        return new ModelAndView("yearly-analyse");
+    }
+
     @RequestMapping("/api/categories")
     public List<CategoryEntity> getCategories() {
         return categoryRepository.findAll();
@@ -43,6 +48,11 @@ public final class AnalyseController {
     @GetMapping("/api/analyse/months")
     public List<String> getAvailableMonths() {
         return analyseService.getAvailableMonths();
+    }
+
+    @GetMapping("/api/analyse/yearly")
+    public YearlyAnalysisData getYearlyAnalysis() {
+        return analyseService.getYearlyAnalysis();
     }
 
     @GetMapping("/api/analyse/categories")

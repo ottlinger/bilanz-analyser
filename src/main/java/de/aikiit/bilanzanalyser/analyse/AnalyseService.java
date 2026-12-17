@@ -7,7 +7,13 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 @Service
 public class AnalyseService {
@@ -22,6 +28,43 @@ public class AnalyseService {
         return bilanzRowRepository.findDistinctYearAndMonth().stream()
                 .map(row -> YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())
                 .toList();
+    }
+
+    public List<CategoryAmount> getMonthlyTotals() {
+        return bilanzRowRepository.sumAmountByMonth().stream()
+                .map(row -> new CategoryAmount(
+                        YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString(),
+                        row[2] instanceof BigDecimal bd ? bd : new BigDecimal(row[2].toString())
+                ))
+                .toList();
+    }
+
+    public YearlyAnalysisData getYearlyAnalysis() {
+        List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategory();
+        Set<String> monthsSet = new LinkedHashSet<>();
+        Map<String, Map<String, BigDecimal>> categoryMonthMap = new TreeMap<>();
+
+        for (Object[] row : rows) {
+            String month = YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString();
+            String category = (String) row[2];
+            BigDecimal amount = row[3] instanceof BigDecimal bd ? bd : new BigDecimal(row[3].toString());
+
+            monthsSet.add(month);
+            categoryMonthMap
+                    .computeIfAbsent(category, k -> new LinkedHashMap<>())
+                    .put(month, amount);
+        }
+
+        List<String> months = new ArrayList<>(monthsSet);
+        List<YearlyAnalysisData.CategorySeries> series = new ArrayList<>();
+        for (Map.Entry<String, Map<String, BigDecimal>> entry : categoryMonthMap.entrySet()) {
+            List<BigDecimal> values = months.stream()
+                    .map(m -> entry.getValue().getOrDefault(m, BigDecimal.ZERO))
+                    .toList();
+            series.add(new YearlyAnalysisData.CategorySeries(entry.getKey(), values));
+        }
+
+        return new YearlyAnalysisData(months, series);
     }
 
     public List<CategoryAmount> getCategoryAmountsForMonth(final String month) {

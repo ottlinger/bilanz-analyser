@@ -267,4 +267,36 @@ class AnalyseControllerITest {
         mockMvc.perform(get("/api/analyse/details").param("month", "2025-03").param("dimension", "UNKNOWN").param("value", "Rewe"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void apiYearlyReturnsMonthlyCategoryTrends() throws Exception {
+        String response = mockMvc.perform(get("/api/analyse/yearly"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        YearlyAnalysisData yearly = objectMapper.readValue(response, YearlyAnalysisData.class);
+
+        assertThat(yearly.months()).containsExactly("2025-02", "2025-03");
+        assertThat(yearly.series()).hasSize(2);
+        assertThat(yearly.series().get(0).name()).isEqualTo("Lebensmittel");
+        assertThat(yearly.series().get(0).data()).containsExactly(new BigDecimal("0"), new BigDecimal("55.40"));
+        assertThat(yearly.series().get(1).name()).isEqualTo("Medien");
+        assertThat(yearly.series().get(1).data()).containsExactly(new BigDecimal("100.00"), new BigDecimal("29.99"));
+    }
+
+    @Test
+    void yearlyAnalysePageRenders() throws Exception {
+        for (String path : List.of("/yearly-analyse", "/yearly-analyse.html")) {
+            String html = mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("yearly-analyse"))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html).contains("id=\"yearlyChart\"");
+        }
+    }
 }
