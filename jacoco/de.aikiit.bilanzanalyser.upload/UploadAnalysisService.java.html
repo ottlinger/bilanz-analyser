@@ -50,30 +50,34 @@ public class UploadAnalysisService {
      * @throws IOException in case of I/O problems.
      */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet) throws IOException {
-<span class="nc" id="L53">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet);</span>
-<span class="nc" id="L54">        return reader.extractData();</span>
+<span class="nc" id="L53">        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
+    }
+
+    BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet, final int maxEmptyLines) throws IOException {
+<span class="nc" id="L57">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);</span>
+<span class="nc" id="L58">        return reader.extractData();</span>
     }
 
     @Async
     @Transactional
     public void flushDataIntoDatabase(final BilanzRowParserResult data) {
-<span class="fc" id="L60">        long start = System.nanoTime();</span>
-<span class="fc" id="L61">        log.info(&quot;Starting to flush data into database...&quot;);</span>
+<span class="fc" id="L64">        long start = System.nanoTime();</span>
+<span class="fc" id="L65">        log.info(&quot;Starting to flush data into database...&quot;);</span>
 
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
-<span class="fc" id="L64">            BilanzRowEntity entity = new BilanzRowEntity();</span>
-<span class="fc" id="L65">            entity.setDate(row.getDate());</span>
-<span class="fc" id="L66">            entity.setAmount(row.getAmount());</span>
-<span class="fc" id="L67">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
-<span class="fc" id="L68">            entity.setShop(getOrCreateShop(row.getShop()));</span>
-<span class="fc" id="L69">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
-<span class="fc" id="L70">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
-<span class="fc" id="L71">            entity.setSource(getOrCreateSource(row.getSource()));</span>
-<span class="fc" id="L72">            bilanzRowRepository.save(entity);</span>
-<span class="fc" id="L73">        }</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
+<span class="fc" id="L68">            BilanzRowEntity entity = new BilanzRowEntity();</span>
+<span class="fc" id="L69">            entity.setDate(row.getDate());</span>
+<span class="fc" id="L70">            entity.setAmount(row.getAmount());</span>
+<span class="fc" id="L71">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
+<span class="fc" id="L72">            entity.setShop(getOrCreateShop(row.getShop()));</span>
+<span class="fc" id="L73">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
+<span class="fc" id="L74">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
+<span class="fc" id="L75">            entity.setSource(getOrCreateSource(row.getSource()));</span>
+<span class="fc" id="L76">            bilanzRowRepository.save(entity);</span>
+<span class="fc" id="L77">        }</span>
 
-<span class="fc" id="L75">        log.info(&quot;Successfully flushed data into database in {} ms.&quot;, (System.nanoTime() - start) / 1_000_000);</span>
-<span class="fc" id="L76">    }</span>
+<span class="fc" id="L79">        log.info(&quot;Successfully flushed data into database in {} ms.&quot;, (System.nanoTime() - start) / 1_000_000);</span>
+<span class="fc" id="L80">    }</span>
 
     /**
      * Retrieves an entity by name or creates and persists it if it does not exist,
@@ -98,56 +102,56 @@ public class UploadAnalysisService {
      */
     @Transactional
     &lt;T&gt; T getOrCreate(final String rawName, final Function&lt;String, Optional&lt;T&gt;&gt; finder, final Function&lt;String, T&gt; creator) {
-<span class="fc" id="L101">        String name = replaceIfEmpty(rawName);</span>
+<span class="fc" id="L105">        String name = replaceIfEmpty(rawName);</span>
 
-<span class="fc" id="L103">        return finder.apply(name).orElseGet(() -&gt; {</span>
+<span class="fc" id="L107">        return finder.apply(name).orElseGet(() -&gt; {</span>
             try {
-<span class="fc" id="L105">                return creator.apply(name);</span>
-<span class="fc" id="L106">            } catch (DataIntegrityViolationException e) {</span>
+<span class="fc" id="L109">                return creator.apply(name);</span>
+<span class="fc" id="L110">            } catch (DataIntegrityViolationException e) {</span>
                 // someone else inserted it concurrently
-<span class="fc" id="L108">                return finder.apply(name).orElseThrow();</span>
+<span class="fc" id="L112">                return finder.apply(name).orElseThrow();</span>
             }
         });
     }
 
     @Transactional
     ShopEntity getOrCreateShop(final String name) {
-<span class="fc" id="L115">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L116">            ShopEntity e = new ShopEntity();</span>
-<span class="fc" id="L117">            e.setName(n);</span>
-<span class="fc" id="L118">            return shopRepository.save(e);</span>
+<span class="fc" id="L119">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L120">            ShopEntity e = new ShopEntity();</span>
+<span class="fc" id="L121">            e.setName(n);</span>
+<span class="fc" id="L122">            return shopRepository.save(e);</span>
         });
     }
 
     @Transactional
     PaymentEntity getOrCreatePayment(final String name) {
-<span class="fc" id="L124">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L125">            PaymentEntity e = new PaymentEntity();</span>
-<span class="fc" id="L126">            e.setName(n);</span>
-<span class="fc" id="L127">            return paymentRepository.save(e);</span>
+<span class="fc" id="L128">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L129">            PaymentEntity e = new PaymentEntity();</span>
+<span class="fc" id="L130">            e.setName(n);</span>
+<span class="fc" id="L131">            return paymentRepository.save(e);</span>
         });
     }
 
     @Transactional
     CategoryEntity getOrCreateCategory(final String name) {
-<span class="fc" id="L133">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L134">            CategoryEntity e = new CategoryEntity();</span>
-<span class="fc" id="L135">            e.setName(n);</span>
-<span class="fc" id="L136">            return categoryRepository.save(e);</span>
+<span class="fc" id="L137">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L138">            CategoryEntity e = new CategoryEntity();</span>
+<span class="fc" id="L139">            e.setName(n);</span>
+<span class="fc" id="L140">            return categoryRepository.save(e);</span>
         });
     }
 
     @Transactional
     SourceEntity getOrCreateSource(final String name) {
-<span class="fc" id="L142">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L143">            SourceEntity e = new SourceEntity();</span>
-<span class="fc" id="L144">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
-<span class="fc" id="L145">            return sourceRepository.save(e);</span>
+<span class="fc" id="L146">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L147">            SourceEntity e = new SourceEntity();</span>
+<span class="fc" id="L148">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
+<span class="fc" id="L149">            return sourceRepository.save(e);</span>
         });
     }
 
     String replaceIfEmpty(final String value) {
-<span class="fc bfc" id="L150" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
     }
 
 }
