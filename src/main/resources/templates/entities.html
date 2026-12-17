@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/icons/bootstrap-icons.min.css}" rel="stylesheet">
+    <title th:text="'Datenbank: ' + ${entityLabel}">Datenbank-Entitäten</title>
+    <style>
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .table-dark th.sortable:hover {
+            --bs-table-bg-state: #373b3e;
+            background-color: #373b3e;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="mb-1" id="pageTitle" th:text="'Datenbank-Einträge: ' + ${entityLabel}">Datenbank-Einträge</h2>
+                <p class="mb-0">
+                    Zurück zur <a th:href="@{/}"><i class="bi bi-house"></i> Startseite</a>
+                    oder zur <a th:href="@{/analyse}"><i class="bi bi-pie-chart"></i> Analyse</a>
+                </p>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills mb-4" id="entityNav">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${entityType == 'bilanz-rows'} ? 'active'" th:href="@{/entities(type='bilanz-rows')}">Bilanz rows</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${entityType == 'categories'} ? 'active'" th:href="@{/entities(type='categories')}">Categories</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${entityType == 'payment'} ? 'active'" th:href="@{/entities(type='payment')}">Payment</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${entityType == 'shop'} ? 'active'" th:href="@{/entities(type='shop')}">Shop</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${entityType == 'source'} ? 'active'" th:href="@{/entities(type='source')}">Source</a>
+            </li>
+        </ul>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0">
+                    <i class="bi bi-table me-1"></i>
+                    <span th:text="${entityLabel}">Entität</span>
+                </h5>
+                <div class="d-flex gap-2">
+                    <span id="entriesCountBadge" class="badge bg-secondary fs-6">0 Einträge</span>
+                    <span id="entriesSumBadge" class="badge bg-primary fs-6 d-none"></span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark" id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/axios/axios.min.js}"></script>
+<script th:inline="javascript">
+    const entityType = /*[[${entityType}]]*/ 'bilanz-rows';
+    const tableHead = document.getElementById('tableHead');
+    const tableBody = document.getElementById('tableBody');
+    const entriesCountBadge = document.getElementById('entriesCountBadge');
+    const entriesSumBadge = document.getElementById('entriesSumBadge');
+    const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+
+    const COLUMNS_BY_TYPE = {
+        'bilanz-rows': [
+            { key: 'id', label: 'ID', type: 'number', align: 'end' },
+            { key: 'date', label: 'Datum', type: 'date' },
+            { key: 'amount', label: 'Betrag', type: 'currency', align: 'end' },
+            { key: 'description', label: 'Beschreibung', type: 'text' },
+            { key: 'category', label: 'Kategorie', type: 'text' },
+            { key: 'shop', label: 'Laden', type: 'text' },
+            { key: 'payment', label: 'Zahlart', type: 'text' },
+            { key: 'source', label: 'Quelle', type: 'text' }
+        ],
+        'default': [
+            { key: 'id', label: 'ID', type: 'number', align: 'end' },
+            { key: 'name', label: 'Name', type: 'text' }
+        ]
+    };
+
+    const columns = COLUMNS_BY_TYPE[entityType] || COLUMNS_BY_TYPE['default'];
+    let currentRows = [];
+    let currentSortKey = entityType === 'bilanz-rows' ? 'date' : 'id';
+    let currentSortDirection = entityType === 'bilanz-rows' ? 'desc' : 'asc';
+
+    function formatText(value) {
+        if (!value || value === '<empty>') {
+            return 'n/a';
+        }
+        return value;
+    }
+
+    function renderHeader() {
+        const tr = document.createElement('tr');
+        columns.forEach(col => {
+            const th = document.createElement('th');
+            th.className = 'sortable' + (col.align === 'end' ? ' text-end' : '');
+            th.setAttribute('data-sort', col.key);
+
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = col.label + ' ';
+
+            const icon = document.createElement('i');
+            icon.className = 'bi sort-icon ms-1';
+            if (col.key === currentSortKey) {
+                icon.classList.add(currentSortDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down');
+            } else {
+                icon.classList.add('bi-arrow-down-up');
+            }
+
+            th.append(labelSpan, icon);
+            th.addEventListener('click', function () {
+                if (currentSortKey === col.key) {
+                    currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSortKey = col.key;
+                    currentSortDirection = (col.type === 'number' || col.type === 'currency' || col.type === 'date') ? 'desc' : 'asc';
+                }
+                renderTable();
+            });
+            tr.appendChild(th);
+        });
+        tableHead.innerHTML = '';
+        tableHead.appendChild(tr);
+    }
+
+    function renderTable() {
+        renderHeader();
+
+        const sortCol = columns.find(c => c.key === currentSortKey) || columns[0];
+        const sorted = [...currentRows].sort((a, b) => {
+            let cmp = 0;
+            if (sortCol.type === 'number' || sortCol.type === 'currency') {
+                cmp = (Number(a[sortCol.key]) || 0) - (Number(b[sortCol.key]) || 0);
+            } else if (sortCol.type === 'date') {
+                cmp = (a[sortCol.key] || '').localeCompare(b[sortCol.key] || '');
+            } else {
+                cmp = formatText(a[sortCol.key]).localeCompare(formatText(b[sortCol.key]), 'de', { sensitivity: 'base' });
+            }
+            return currentSortDirection === 'asc' ? cmp : -cmp;
+        });
+
+        tableBody.innerHTML = '';
+        let totalSum = 0;
+
+        sorted.forEach(row => {
+            const tr = document.createElement('tr');
+            columns.forEach(col => {
+                const td = document.createElement('td');
+                if (col.type === 'currency') {
+                    const num = Number(row[col.key]) || 0;
+                    totalSum += num;
+                    td.className = 'text-end text-nowrap fw-semibold' + (num < 0 ? ' text-danger' : '');
+                    td.textContent = euroFormatter.format(num);
+                } else if (col.type === 'number') {
+                    td.className = 'text-end text-nowrap';
+                    td.textContent = row[col.key] != null ? row[col.key] : '';
+                } else if (col.type === 'date') {
+                    td.className = 'text-nowrap';
+                    td.textContent = row[col.key] || '';
+                } else {
+                    td.textContent = formatText(row[col.key]);
+                }
+                tr.appendChild(td);
+            });
+            tableBody.appendChild(tr);
+        });
+
+        entriesCountBadge.textContent = sorted.length + (sorted.length === 1 ? ' Eintrag' : ' Einträge');
+        if (entityType === 'bilanz-rows') {
+            entriesSumBadge.textContent = 'Summe: ' + euroFormatter.format(totalSum);
+            entriesSumBadge.classList.remove('d-none');
+        } else {
+            entriesSumBadge.classList.add('d-none');
+        }
+    }
+
+    axios.get('/api/entities', { params: { type: entityType } })
+        .then(response => {
+            currentRows = response.data || [];
+            renderTable();
+        })
+        .catch(error => {
+            console.error('Error loading entities:', error);
+        });
+</script>
+</body>
+</html>
