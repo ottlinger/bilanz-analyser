@@ -2,6 +2,9 @@
 
 ## Application layout
 
+* The app is a spring-boot-backed frontend and backend application.
+* You can upload an ODS file with a specific structure and perform analyses on this data.
+
 ### Application information
 
 * Subfolder docs contains the generated Maven site of the project and shall not be touched/scanned.
