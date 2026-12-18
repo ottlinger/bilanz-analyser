@@ -16,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BilanzRowParserTest {
 
+    // TODO simplify once https://github.com/tdf/odftoolkit/pull/456 is merged, 2026-12-18
     private static OdfTableRow createExampleRow(String dateValue, boolean withAmount) throws Exception {
         try (OdfDocument document = OdfSpreadsheetDocument.newSpreadsheetDocument()) {
             OdfTable t = OdfTable.newTable(document, 5, 6);
