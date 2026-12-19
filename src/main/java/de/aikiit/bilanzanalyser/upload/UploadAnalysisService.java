@@ -16,7 +16,6 @@ import de.aikiit.bilanzanalyser.reader.BilanzRowParserResult;
 import jakarta.transaction.Transactional;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -53,12 +52,20 @@ public class UploadAnalysisService {
         return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);
     }
 
+    /**
+     * Parses and analyses a given file.
+     *
+     * @param worksheetName selected worksheet name to process.
+     * @param spreadsheet   path to spreadsheet file.
+     * @param maxEmptyLines number of lines to skip before ending the processing of rows.
+     * @return result container.
+     * @throws IOException in case of I/O problems.
+     */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet, final int maxEmptyLines) throws IOException {
         BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);
         return reader.extractData();
     }
 
-    @Async
     @Transactional
     public void flushDataIntoDatabase(final BilanzRowParserResult data) {
         long start = System.nanoTime();
@@ -76,7 +83,7 @@ public class UploadAnalysisService {
             bilanzRowRepository.save(entity);
         }
 
-        log.info("Successfully flushed data into database in {} ms.", (System.nanoTime() - start) / 1_000_000);
+        log.info("Successfully flushed {} entries into database in {} ms.", data.rowCount(), (System.nanoTime() - start) / 1_000_000);
     }
 
     /**

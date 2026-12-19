@@ -17,13 +17,23 @@ class BilanzOdsReaderTest {
     private Resource resource;
 
     @Test
-    void createAndParseExampleData() throws Exception {
+    void createAndParseExampleSpendingData() throws Exception {
         BilanzOdsReader reader = new BilanzOdsReader("Ausgaben", Paths.get(resource.getURI()));
         assertNotNull(reader);
         assertThat(reader.getSource()).hasFileName("example.ods");
         assertThat(reader.getTableName()).isEqualTo("Ausgaben");
 
         assertThat(reader.extractData().rows()).hasSize(140);
+    }
+
+    @Test
+    void createAndParseExampleIncomeData() throws Exception {
+        BilanzOdsReader reader = new BilanzOdsReader("Einnahmen", Paths.get(resource.getURI()));
+        assertNotNull(reader);
+        assertThat(reader.getSource()).hasFileName("example.ods");
+        assertThat(reader.getTableName()).isEqualTo("Einnahmen");
+
+        assertThat(reader.extractData().rows()).hasSize(65);
     }
 
     @Test
