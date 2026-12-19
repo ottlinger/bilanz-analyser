@@ -160,14 +160,41 @@
         return value;
     }
 
-    function getColorForName(name) {
+    function getColorForName(name, index) {
+        // Vordefinierte Farbpalette mit Farben, die deutlich voneinander unterschieden sind
+        const colors = [
+            '#FF6B6B',  // Rot
+            '#4ECDC4',  // Türkis
+            '#45B7D1',  // Himmelblau
+            '#FFA07A',  // Lachs
+            '#98D8C8',  // Mintgrün
+            '#F7DC6F',  // Gold
+            '#BB8FCE',  // Lila
+            '#85C1E2',  // Helles Blau
+            '#F8B88B',  // Orange
+            '#52B788',  // Dunkelgrün
+            '#D62828',  // Dunkles Rot
+            '#F77F00',  // Orange-Rot
+            '#06A77D',  // Grün
+            '#005377',  // Marineblau
+            '#E8871E',  // Braun-Orange
+            '#A23B72',  // Magenta
+            '#F18F01',  // Orange
+            '#C1121F',  // Karminrot
+            '#386641',  // Waldgrün
+            '#6A4C93'   // Dunkles Lila
+        ];
+        // Nutze Index für garantierte Eindeutigkeit, fallback auf Hash
+        if (index >= 0 && index < colors.length) {
+            return colors[index];
+        }
+        // Fallback für mehr als 20 Einträge
         let hash = 2166136261;
         for (let i = 0; i < name.length; i++) {
             hash ^= name.charCodeAt(i);
             hash = Math.imul(hash, 16777619);
         }
-        const hue = (hash >>> 0) % 360;
-        return 'hsl(' + hue + ', 65%, 50%)';
+        return colors[(hash >>> 0) % colors.length];
     }
 
     function hideEntries() {
@@ -290,14 +317,14 @@
                 chart.resize();
 
                 const totalMonthSum = data.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
-                const chartData = data.map(item => {
+                const chartData = data.map((item, index) => {
                     const displayName = formatText(item.name);
                     return {
                         name: displayName,
                         rawName: item.name,
                         value: item.value,
                         itemStyle: {
-                            color: getColorForName(displayName)
+                            color: getColorForName(displayName, index)
                         }
                     };
                 });
@@ -383,12 +410,19 @@
 
         const formattedSelected = euroFormatter.format(selectedSum);
         const formattedTotal = euroFormatter.format(currentTotalSum);
+        
+        // Zeige Prozentzahl nur wenn nicht alle Elemente ausgewählt sind (nicht 100%)
+        let displayText = formattedSelected;
+        if (selectedSum !== currentTotalSum && currentTotalSum !== 0) {
+            const percentage = ((selectedSum / currentTotalSum) * 100).toFixed(1);
+            displayText = formattedSelected + ' (' + percentage + '%)';
+        }
 
         chart.setOption({
             title: [
                 {},
                 {
-                    text: formattedSelected,
+                    text: displayText,
                     subtext: formattedSelected === formattedTotal ? '' : formattedTotal
                 }
             ]
