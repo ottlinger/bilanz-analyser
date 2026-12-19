@@ -25,7 +25,7 @@ import java.nio.file.StandardCopyOption;
 @ConditionalOnProperty(name = "bilanz.sample-data.enabled", havingValue = "true")
 public class SampleDataLoader {
 
-    private static final String SAMPLE_FILE = "sample-data/example-ausgaben.ods";
+    private static final String SAMPLE_FILE = "sample-data/example.ods";
     private static final String SAMPLE_SHEET = "Ausgaben";
 
     private final UploadAnalysisService uploadAnalysisService;

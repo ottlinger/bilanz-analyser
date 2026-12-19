@@ -13,14 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @SpringBootTest
 class BilanzOdsReaderTest {
 
-    @Value("classpath:example-ausgaben.ods")
+    @Value("classpath:example.ods")
     private Resource resource;
 
     @Test
     void createAndParseExampleData() throws Exception {
         BilanzOdsReader reader = new BilanzOdsReader("Ausgaben", Paths.get(resource.getURI()));
         assertNotNull(reader);
-        assertThat(reader.getSource()).hasFileName("example-ausgaben.ods");
+        assertThat(reader.getSource()).hasFileName("example.ods");
         assertThat(reader.getTableName()).isEqualTo("Ausgaben");
 
         assertThat(reader.extractData().rows()).hasSize(140);
