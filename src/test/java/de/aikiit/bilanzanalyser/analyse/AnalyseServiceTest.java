@@ -31,13 +31,13 @@ class AnalyseServiceTest {
     private AnalyseService analyseService;
 
     @Test
-    void getAvailableMonthsFormatsAsYearMonth() {
-        when(bilanzRowRepository.findDistinctYearAndMonth()).thenReturn(List.of(
+    void getAvailableMonthsFromSourceFormatsAsYearMonth() {
+        when(bilanzRowRepository.findDistinctYearAndMonthBySource("foo")).thenReturn(List.of(
                 new Object[]{2025, 3},
                 new Object[]{2024, 12}
         ));
 
-        List<String> months = analyseService.getAvailableMonths();
+        List<String> months = analyseService.getAvailableMonthsBySource("foo");
 
         assertThat(months).containsExactly("2025-03", "2024-12");
     }

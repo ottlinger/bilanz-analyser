@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/icons/bootstrap-icons.min.css}" rel="stylesheet">
+    <title>Jahresanalyse - Einnahmen</title>
+</head>
+<body>
+<main>
+    <div class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="mb-1">Jahresanalyse - Einnahmen</h2>
+                <p class="mb-0">
+                    Zurück zur <a th:href="@{/}"><i class="bi bi-house"></i> Startseite</a>,
+                    zur <a th:href="@{/analyse-income}"><i class="bi bi-pie-chart"></i> Einnahmen-Monatsanalyse</a>
+                    oder zur <a th:href="@{/yearly-analyse}"><i class="bi bi-graph-down"></i> Ausgaben-Jahresanalyse</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="mb-3">Einnahmenentwicklung nach Kategorie</h3>
+
+            <div id="noDataMessage" class="alert alert-info d-none" role="alert">
+                Keine Einnahmedaten vorhanden.
+            </div>
+
+            <div id="yearlyChart" style="width: 100%; max-width: 1100px; height: 550px;"></div>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/echarts/echarts.min.js}"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/axios/axios.min.js}"></script>
+<script type="text/javascript">
+    const chartContainer = document.getElementById('yearlyChart');
+    const noDataMessage = document.getElementById('noDataMessage');
+    const chart = echarts.init(chartContainer);
+    const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+
+    function formatText(value) {
+        if (!value || value === '<empty>') {
+            return 'n/a';
+        }
+        return value;
+    }
+
+    function getColorForName(name) {
+        let hash = 2166136261;
+        for (let i = 0; i < name.length; i++) {
+            hash ^= name.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        const hue = (hash >>> 0) % 360;
+        return 'hsl(' + hue + ', 65%, 50%)';
+    }
+
+    function loadYearlyChart() {
+        axios.get('/api/analyse-income/yearly')
+            .then(response => {
+                const yearly = response.data;
+                if (!yearly || !yearly.months || yearly.months.length === 0) {
+                    chart.clear();
+                    chartContainer.classList.add('d-none');
+                    noDataMessage.classList.remove('d-none');
+                    return;
+                }
+
+                noDataMessage.classList.add('d-none');
+                chartContainer.classList.remove('d-none');
+                chart.resize();
+
+                const series = (yearly.series || []).map(s => {
+                    const displayName = formatText(s.name);
+                    const color = getColorForName(displayName);
+                    return {
+                        name: displayName,
+                        type: 'line',
+                        smooth: false,
+                        symbolSize: 6,
+                        itemStyle: { color: color },
+                        lineStyle: { color: color },
+                        emphasis: {
+                            focus: 'series'
+                        },
+                        data: s.data
+                    };
+                });
+
+                const option = {
+                    title: {
+                        text: 'Einnahmenentwicklung nach Kategorie (alle Monate)',
+                        left: 'center'
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function (params) {
+                            if (!params || params.length === 0) {
+                                return '';
+                            }
+                            let html = '<b>' + params[0].axisValue + '</b><br/>';
+                            let monthSum = 0;
+                            params.forEach(p => {
+                                const val = Number(p.value) || 0;
+                                monthSum += val;
+                                if (val !== 0) {
+                                    html += p.marker + ' ' + p.seriesName + ': <b>' + euroFormatter.format(val) + '</b><br/>';
+                                }
+                            });
+                            html += '<hr style="margin:4px 0;"/>Gesamt: <b>' + euroFormatter.format(monthSum) + '</b>';
+                            return html;
+                        }
+                    },
+                    legend: {
+                        top: 'bottom',
+                        type: 'scroll'
+                    },
+                    grid: {
+                        left: 24,
+                        right: 24,
+                        top: 56,
+                        bottom: 56,
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: yearly.months
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: function (val) {
+                                return euroFormatter.format(val);
+                            }
+                        }
+                    },
+                    series: series
+                };
+
+                chart.setOption(option, true);
+            })
+            .catch(error => {
+                console.error('Error loading yearly data:', error);
+            });
+    }
+
+    window.addEventListener('resize', function () {
+        chart.resize();
+    });
+
+    loadYearlyChart();
+</script>
+</body>
+</html>

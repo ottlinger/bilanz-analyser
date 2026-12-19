@@ -31,7 +31,15 @@ public final class AnalyseController {
     public ModelAndView analyse() {
         ModelAndView mav = new ModelAndView("analyse");
         mav.addObject("sources", sourceService.getSources());
-        mav.addObject("months", analyseService.getAvailableMonths());
+        mav.addObject("months", analyseService.getAvailableMonthsBySource("Ausgaben"));
+        return mav;
+    }
+
+    @GetMapping({"/analyse-income", "/analyse-income.html"})
+    public ModelAndView analyseIncome() {
+        ModelAndView mav = new ModelAndView("analyse-income");
+        mav.addObject("sources", sourceService.getSources());
+        mav.addObject("months", analyseService.getAvailableMonthsBySource("Einnahmen"));
         return mav;
     }
 
@@ -40,19 +48,24 @@ public final class AnalyseController {
         return new ModelAndView("yearly-analyse");
     }
 
+    @GetMapping({"/yearly-analyse-income", "/yearly-analyse-income.html"})
+    public ModelAndView yearlyAnalyseIncome() {
+        return new ModelAndView("yearly-analyse-income");
+    }
+
     @RequestMapping("/api/categories")
     public List<CategoryEntity> getCategories() {
         return categoryRepository.findAll();
     }
 
-    @GetMapping("/api/analyse/months")
-    public List<String> getAvailableMonths() {
-        return analyseService.getAvailableMonths();
-    }
-
     @GetMapping("/api/analyse/yearly")
     public YearlyAnalysisData getYearlyAnalysis() {
-        return analyseService.getYearlyAnalysis();
+        return analyseService.getYearlyAnalysisBySource("Ausgaben");
+    }
+
+    @GetMapping("/api/analyse-income/yearly")
+    public YearlyAnalysisData getYearlyAnalysisIncome() {
+        return analyseService.getYearlyAnalysisBySource("Einnahmen");
     }
 
     @GetMapping("/api/analyse/categories")
@@ -76,7 +89,22 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getAmountsForMonth(month.trim(), parsedDimension.get()));
+            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), "Ausgaben"));
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/api/analyse-income/summary")
+    public ResponseEntity<List<CategoryAmount>> getSummaryIncomeByMonthAndDimension(
+            @RequestParam("month") final String month,
+            @RequestParam(value = "dimension", defaultValue = "CATEGORY") final String dimension) {
+        var parsedDimension = AnalyseDimension.fromString(dimension);
+        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), "Einnahmen"));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -92,7 +120,23 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValue(month.trim(), parsedDimension.get(), value.trim()));
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), "Ausgaben"));
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/api/analyse-income/details")
+    public ResponseEntity<List<CategoryEntry>> getDetailsIncomeByMonthDimensionAndValue(
+            @RequestParam("month") final String month,
+            @RequestParam(value = "dimension", defaultValue = "CATEGORY") final String dimension,
+            @RequestParam("value") final String value) {
+        var parsedDimension = AnalyseDimension.fromString(dimension);
+        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), "Einnahmen"));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }

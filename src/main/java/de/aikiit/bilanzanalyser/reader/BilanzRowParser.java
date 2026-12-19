@@ -17,7 +17,7 @@ import java.util.Optional;
 @Log4j2
 public final class BilanzRowParser {
 
-    public static Optional<BilanzRow> fromOdfTableRow(final OdfTableRow row) {
+    public static Optional<BilanzRow> fromOdfTableRow(final OdfTableRow row, final String sourceName) {
         try {
             // in order to handle LibreOffice-specific currency values we need to parse properly and handle mixture of '.' and ',' in numbers.
             DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMANY);
@@ -36,9 +36,18 @@ public final class BilanzRowParser {
                     // remove trailing spaces and currency symbol
                     .amount(amount) //
                     .description(row.getCellByIndex(2).getStringValue()) //
-                    .shop(row.getCellByIndex(3).getStringValue()) //
                     .payment(row.getCellByIndex(4).getStringValue()) //
-                    .category(row.getCellByIndex(5).getStringValue());
+                    .source(sourceName);
+
+            // Different column mapping for income (Einnahmen) vs spending (Ausgaben)
+            if ("Einnahmen".equals(sourceName)) {
+                // For income: column 3 is category, column 4 is payment, no shop column
+                bilanzRow.category(row.getCellByIndex(3).getStringValue());
+            } else {
+                // For spending: column 3 is shop, column 4 is payment, column 5 is category
+                bilanzRow.shop(row.getCellByIndex(3).getStringValue()) //
+                        .category(row.getCellByIndex(5).getStringValue());
+            }
 
             // map special values in date column to fallback date in entity
             var sourceDate = row.getCellByIndex(0).getStringValue().trim();
@@ -57,7 +66,17 @@ public final class BilanzRowParser {
         if (row == null) {
             return "null";
         }
-        return "[" + row.getCellByIndex(0).getStringValue() + ", " + row.getCellByIndex(1).getStringValue() + ", " + row.getCellByIndex(2).getStringValue() + ", " + row.getCellByIndex(3).getStringValue() + ", " + row.getCellByIndex(4).getStringValue() + ", " + row.getCellByIndex(5).getStringValue() + "]";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < 6; i++) {
+            if (i > 0) sb.append(", ");
+            try {
+                sb.append(row.getCellByIndex(i).getStringValue());
+            } catch (Exception e) {
+                sb.append("<empty>");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
     }
 
     /**

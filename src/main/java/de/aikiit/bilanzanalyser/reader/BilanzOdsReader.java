@@ -78,7 +78,7 @@ public final class BilanzOdsReader {
                     readRows.incrementAndGet();
                     result = result.withRow();
 
-                    Optional<BilanzRow> br = fromOdfTableRow(row);
+                    Optional<BilanzRow> br = fromOdfTableRow(row, this.tableName);
                     if (br.isPresent()) {
                         rows.add(br.get());
                     } else {

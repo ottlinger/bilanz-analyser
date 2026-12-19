@@ -16,6 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BilanzRowParserTest {
 
+    private static final String SPENDING = "Ausgaben";
+
     // TODO simplify once https://github.com/tdf/odftoolkit/pull/456 is merged, 2026-12-18
     private static OdfTableRow createExampleRow(String dateValue, boolean withAmount) throws Exception {
         try (OdfDocument document = OdfSpreadsheetDocument.newSpreadsheetDocument()) {
@@ -46,8 +48,8 @@ class BilanzRowParserTest {
 
     @Test
     void fromOdfTableRowNPESafe() throws Exception {
-        assertThat(fromOdfTableRow(null)).isEmpty();
-        assertThat(fromOdfTableRow(createExampleRow("2025-10-02", true))).isPresent().contains(BilanzRow.builder() //
+        assertThat(fromOdfTableRow(null, SPENDING)).isEmpty();
+        assertThat(fromOdfTableRow(createExampleRow("2025-10-02", true), SPENDING)).isPresent().contains(BilanzRow.builder() //
                 .date(LocalDate.parse("2025-10-02")) //
                 .amount(new BigDecimal("12000.34")) //
                 .description("Just a test row") //
@@ -56,13 +58,13 @@ class BilanzRowParserTest {
 
     @Test
     void fromOdfTableRowWithOutAmountIsSkipped() throws Exception {
-        assertThat(fromOdfTableRow(createExampleRow("1969-07-02", false))).isEmpty();
+        assertThat(fromOdfTableRow(createExampleRow("1969-07-02", false), SPENDING)).isEmpty();
     }
 
     @Test
     void fromOdfTableRowSpecialDateHandlingMappedToDefault() throws Exception {
         for (String date : new String[]{null, "?", " ?  ", " "}) {
-            assertThat(fromOdfTableRow(createExampleRow(date, true))).isPresent().contains(BilanzRow.builder() //
+            assertThat(fromOdfTableRow(createExampleRow(date, true), SPENDING)).isPresent().contains(BilanzRow.builder() //
                     .date(BilanzRow.FALLBACK_DATE) //
                     .amount(new BigDecimal("12000.34")) //
                     .description("Just a test row") //

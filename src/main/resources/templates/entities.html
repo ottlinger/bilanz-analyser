@@ -27,7 +27,11 @@
                 <h2 class="mb-1" id="pageTitle" th:text="'Datenbank-Einträge: ' + ${entityLabel}">Datenbank-Einträge</h2>
                 <p class="mb-0">
                     Zurück zur <a th:href="@{/}"><i class="bi bi-house"></i> Startseite</a>
-                    oder zur <a th:href="@{/analyse}"><i class="bi bi-pie-chart"></i> Analyse</a>
+                    oder zu den Analysen:
+                    <a th:href="@{/analyse}"><i class="bi bi-graph-down"></i> Ausgaben</a>,
+                    <a th:href="@{/analyse-income}"><i class="bi bi-graph-up"></i> Einnahmen</a>,
+                    <a th:href="@{/yearly-analyse}"><i class="bi bi-graph-down"></i> Jahresanalyse Ausgaben</a>,
+                    <a th:href="@{/yearly-analyse-income}"><i class="bi bi-graph-up"></i> Jahresanalyse Einnahmen</a>
                 </p>
             </div>
         </div>

@@ -5,6 +5,7 @@ import de.aikiit.bilanzanalyser.entity.database.repository.SourceRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import java.util.List;
 
@@ -12,6 +13,7 @@ import java.util.List;
 public class DataInitializer {
 
     @Bean
+    @Order(0)
     CommandLineRunner initData(final PaymentRepository paymentRepository, final SourceRepository sourceRepository) {
         return args -> {
 

@@ -24,8 +24,8 @@ public class AnalyseService {
         this.bilanzRowRepository = bilanzRowRepository;
     }
 
-    public List<String> getAvailableMonths() {
-        return bilanzRowRepository.findDistinctYearAndMonth().stream()
+    public List<String> getAvailableMonthsBySource(final String sourceName) {
+        return bilanzRowRepository.findDistinctYearAndMonthBySource(sourceName).stream()
                 .map(row -> YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())
                 .toList();
     }
@@ -41,6 +41,15 @@ public class AnalyseService {
 
     public YearlyAnalysisData getYearlyAnalysis() {
         List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategory();
+        return buildYearlyAnalysisData(rows);
+    }
+
+    public YearlyAnalysisData getYearlyAnalysisBySource(final String sourceName) {
+        List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategoryBySource(sourceName);
+        return buildYearlyAnalysisData(rows);
+    }
+
+    private YearlyAnalysisData buildYearlyAnalysisData(final List<Object[]> rows) {
         Set<String> monthsSet = new LinkedHashSet<>();
         Map<String, Map<String, BigDecimal>> categoryMonthMap = new TreeMap<>();
 
@@ -91,6 +100,26 @@ public class AnalyseService {
                 .toList();
     }
 
+    public List<CategoryAmount> getAmountsForMonthBySource(final String month, final AnalyseDimension dimension, final String sourceName) {
+        YearMonth yearMonth = YearMonth.parse(month);
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.atEndOfMonth();
+
+        List<Object[]> rows = switch (dimension) {
+            case CATEGORY -> bilanzRowRepository.sumAmountByCategoryBetweenBySource(startDate, endDate, sourceName);
+            case SHOP -> bilanzRowRepository.sumAmountByShopBetweenBySource(startDate, endDate, sourceName);
+            case PAYMENT -> bilanzRowRepository.sumAmountByPaymentBetweenBySource(startDate, endDate, sourceName);
+            case DESCRIPTION -> bilanzRowRepository.sumAmountByDescriptionBetweenBySource(startDate, endDate, sourceName);
+        };
+
+        return rows.stream()
+                .map(row -> new CategoryAmount(
+                        (String) row[0],
+                        row[1] instanceof BigDecimal bd ? bd : new BigDecimal(row[1].toString())
+                ))
+                .toList();
+    }
+
     public List<CategoryEntry> getEntriesForMonthAndCategory(final String month, final String category) {
         return getEntriesForMonthAndValue(month, AnalyseDimension.CATEGORY, category);
     }
@@ -107,6 +136,25 @@ public class AnalyseService {
             case DESCRIPTION -> bilanzRowRepository.findByMonthAndDescription(startDate, endDate, value);
         };
 
+        return entitiesToCategoryEntries(entities);
+    }
+
+    public List<CategoryEntry> getEntriesForMonthAndValueBySource(final String month, final AnalyseDimension dimension, final String value, final String sourceName) {
+        YearMonth yearMonth = YearMonth.parse(month);
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.atEndOfMonth();
+
+        List<BilanzRowEntity> entities = switch (dimension) {
+            case CATEGORY -> bilanzRowRepository.findByMonthAndCategoryBySource(startDate, endDate, sourceName, value);
+            case SHOP -> bilanzRowRepository.findByMonthAndShopBySource(startDate, endDate, sourceName, value);
+            case PAYMENT -> bilanzRowRepository.findByMonthAndPaymentBySource(startDate, endDate, sourceName, value);
+            case DESCRIPTION -> bilanzRowRepository.findByMonthAndDescriptionBySource(startDate, endDate, sourceName, value);
+        };
+
+        return entitiesToCategoryEntries(entities);
+    }
+
+    private List<CategoryEntry> entitiesToCategoryEntries(final List<BilanzRowEntity> entities) {
         return entities.stream()
                 .map(row -> new CategoryEntry(
                         row.getDate(),
