@@ -16,7 +16,6 @@ import de.aikiit.bilanzanalyser.reader.BilanzRowParserResult;
 import jakarta.transaction.Transactional;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -25,7 +24,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 @Service
-<span class="fc" id="L28">@Log4j2</span>
+<span class="fc" id="L27">@Log4j2</span>
 public class UploadAnalysisService {
     private final BilanzRowRepository bilanzRowRepository;
     private final ShopRepository shopRepository;
@@ -33,13 +32,13 @@ public class UploadAnalysisService {
     private final CategoryRepository categoryRepository;
     private final SourceRepository sourceRepository;
 
-<span class="fc" id="L36">    public UploadAnalysisService(final BilanzRowRepository bilanzRowRepository, final ShopRepository shopRepository, final PaymentRepository paymentRepository, final CategoryRepository categoryRepository, final SourceRepository sourceRepository) {</span>
-<span class="fc" id="L37">        this.bilanzRowRepository = bilanzRowRepository;</span>
-<span class="fc" id="L38">        this.shopRepository = shopRepository;</span>
-<span class="fc" id="L39">        this.paymentRepository = paymentRepository;</span>
-<span class="fc" id="L40">        this.categoryRepository = categoryRepository;</span>
-<span class="fc" id="L41">        this.sourceRepository = sourceRepository;</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L35">    public UploadAnalysisService(final BilanzRowRepository bilanzRowRepository, final ShopRepository shopRepository, final PaymentRepository paymentRepository, final CategoryRepository categoryRepository, final SourceRepository sourceRepository) {</span>
+<span class="fc" id="L36">        this.bilanzRowRepository = bilanzRowRepository;</span>
+<span class="fc" id="L37">        this.shopRepository = shopRepository;</span>
+<span class="fc" id="L38">        this.paymentRepository = paymentRepository;</span>
+<span class="fc" id="L39">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L40">        this.sourceRepository = sourceRepository;</span>
+<span class="fc" id="L41">    }</span>
 
     /**
      * Parses and analyses a given file.
@@ -50,34 +49,42 @@ public class UploadAnalysisService {
      * @throws IOException in case of I/O problems.
      */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet) throws IOException {
-<span class="nc" id="L53">        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
+<span class="nc" id="L52">        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
     }
 
+    /**
+     * Parses and analyses a given file.
+     *
+     * @param worksheetName selected worksheet name to process.
+     * @param spreadsheet   path to spreadsheet file.
+     * @param maxEmptyLines number of lines to skip before ending the processing of rows.
+     * @return result container.
+     * @throws IOException in case of I/O problems.
+     */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet, final int maxEmptyLines) throws IOException {
-<span class="nc" id="L57">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);</span>
-<span class="nc" id="L58">        return reader.extractData();</span>
+<span class="nc" id="L65">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);</span>
+<span class="nc" id="L66">        return reader.extractData();</span>
     }
 
-    @Async
     @Transactional
     public void flushDataIntoDatabase(final BilanzRowParserResult data) {
-<span class="fc" id="L64">        long start = System.nanoTime();</span>
-<span class="fc" id="L65">        log.info(&quot;Starting to flush data into database...&quot;);</span>
+<span class="fc" id="L71">        long start = System.nanoTime();</span>
+<span class="fc" id="L72">        log.info(&quot;Starting to flush data into database...&quot;);</span>
 
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
-<span class="fc" id="L68">            BilanzRowEntity entity = new BilanzRowEntity();</span>
-<span class="fc" id="L69">            entity.setDate(row.getDate());</span>
-<span class="fc" id="L70">            entity.setAmount(row.getAmount());</span>
-<span class="fc" id="L71">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
-<span class="fc" id="L72">            entity.setShop(getOrCreateShop(row.getShop()));</span>
-<span class="fc" id="L73">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
-<span class="fc" id="L74">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
-<span class="fc" id="L75">            entity.setSource(getOrCreateSource(row.getSource()));</span>
-<span class="fc" id="L76">            bilanzRowRepository.save(entity);</span>
-<span class="fc" id="L77">        }</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
+<span class="fc" id="L75">            BilanzRowEntity entity = new BilanzRowEntity();</span>
+<span class="fc" id="L76">            entity.setDate(row.getDate());</span>
+<span class="fc" id="L77">            entity.setAmount(row.getAmount());</span>
+<span class="fc" id="L78">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
+<span class="fc" id="L79">            entity.setShop(getOrCreateShop(row.getShop()));</span>
+<span class="fc" id="L80">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
+<span class="fc" id="L81">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
+<span class="fc" id="L82">            entity.setSource(getOrCreateSource(row.getSource()));</span>
+<span class="fc" id="L83">            bilanzRowRepository.save(entity);</span>
+<span class="fc" id="L84">        }</span>
 
-<span class="fc" id="L79">        log.info(&quot;Successfully flushed data into database in {} ms.&quot;, (System.nanoTime() - start) / 1_000_000);</span>
-<span class="fc" id="L80">    }</span>
+<span class="fc" id="L86">        log.info(&quot;Successfully flushed {} entries into database in {} ms.&quot;, data.rowCount(), (System.nanoTime() - start) / 1_000_000);</span>
+<span class="fc" id="L87">    }</span>
 
     /**
      * Retrieves an entity by name or creates and persists it if it does not exist,
@@ -102,56 +109,56 @@ public class UploadAnalysisService {
      */
     @Transactional
     &lt;T&gt; T getOrCreate(final String rawName, final Function&lt;String, Optional&lt;T&gt;&gt; finder, final Function&lt;String, T&gt; creator) {
-<span class="fc" id="L105">        String name = replaceIfEmpty(rawName);</span>
+<span class="fc" id="L112">        String name = replaceIfEmpty(rawName);</span>
 
-<span class="fc" id="L107">        return finder.apply(name).orElseGet(() -&gt; {</span>
+<span class="fc" id="L114">        return finder.apply(name).orElseGet(() -&gt; {</span>
             try {
-<span class="fc" id="L109">                return creator.apply(name);</span>
-<span class="fc" id="L110">            } catch (DataIntegrityViolationException e) {</span>
+<span class="fc" id="L116">                return creator.apply(name);</span>
+<span class="fc" id="L117">            } catch (DataIntegrityViolationException e) {</span>
                 // someone else inserted it concurrently
-<span class="fc" id="L112">                return finder.apply(name).orElseThrow();</span>
+<span class="fc" id="L119">                return finder.apply(name).orElseThrow();</span>
             }
         });
     }
 
     @Transactional
     ShopEntity getOrCreateShop(final String name) {
-<span class="fc" id="L119">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L120">            ShopEntity e = new ShopEntity();</span>
-<span class="fc" id="L121">            e.setName(n);</span>
-<span class="fc" id="L122">            return shopRepository.save(e);</span>
+<span class="fc" id="L126">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L127">            ShopEntity e = new ShopEntity();</span>
+<span class="fc" id="L128">            e.setName(n);</span>
+<span class="fc" id="L129">            return shopRepository.save(e);</span>
         });
     }
 
     @Transactional
     PaymentEntity getOrCreatePayment(final String name) {
-<span class="fc" id="L128">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L129">            PaymentEntity e = new PaymentEntity();</span>
-<span class="fc" id="L130">            e.setName(n);</span>
-<span class="fc" id="L131">            return paymentRepository.save(e);</span>
+<span class="fc" id="L135">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L136">            PaymentEntity e = new PaymentEntity();</span>
+<span class="fc" id="L137">            e.setName(n);</span>
+<span class="fc" id="L138">            return paymentRepository.save(e);</span>
         });
     }
 
     @Transactional
     CategoryEntity getOrCreateCategory(final String name) {
-<span class="fc" id="L137">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L138">            CategoryEntity e = new CategoryEntity();</span>
-<span class="fc" id="L139">            e.setName(n);</span>
-<span class="fc" id="L140">            return categoryRepository.save(e);</span>
+<span class="fc" id="L144">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L145">            CategoryEntity e = new CategoryEntity();</span>
+<span class="fc" id="L146">            e.setName(n);</span>
+<span class="fc" id="L147">            return categoryRepository.save(e);</span>
         });
     }
 
     @Transactional
     SourceEntity getOrCreateSource(final String name) {
-<span class="fc" id="L146">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L147">            SourceEntity e = new SourceEntity();</span>
-<span class="fc" id="L148">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
-<span class="fc" id="L149">            return sourceRepository.save(e);</span>
+<span class="fc" id="L153">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L154">            SourceEntity e = new SourceEntity();</span>
+<span class="fc" id="L155">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
+<span class="fc" id="L156">            return sourceRepository.save(e);</span>
         });
     }
 
     String replaceIfEmpty(final String value) {
-<span class="fc bfc" id="L154" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
+<span class="fc bfc" id="L161" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
     }
 
 }
