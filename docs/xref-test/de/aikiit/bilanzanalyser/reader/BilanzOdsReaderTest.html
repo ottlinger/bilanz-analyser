@@ -21,14 +21,14 @@
 <a class="jxr_linenumber" name="L13" href="#L13">13</a>  @SpringBootTest
 <a class="jxr_linenumber" name="L14" href="#L14">14</a>  <strong class="jxr_keyword">class</strong> <a name="BilanzOdsReaderTest" href="../../../../de/aikiit/bilanzanalyser/reader/BilanzOdsReaderTest.html#BilanzOdsReaderTest">BilanzOdsReaderTest</a> {
 <a class="jxr_linenumber" name="L15" href="#L15">15</a>  
-<a class="jxr_linenumber" name="L16" href="#L16">16</a>      @Value(<span class="jxr_string">"classpath:example-ausgaben.ods"</span>)
+<a class="jxr_linenumber" name="L16" href="#L16">16</a>      @Value(<span class="jxr_string">"classpath:example.ods"</span>)
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>      <strong class="jxr_keyword">private</strong> Resource resource;
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  
 <a class="jxr_linenumber" name="L19" href="#L19">19</a>      @Test
 <a class="jxr_linenumber" name="L20" href="#L20">20</a>      <strong class="jxr_keyword">void</strong> createAndParseExampleData() <strong class="jxr_keyword">throws</strong> Exception {
 <a class="jxr_linenumber" name="L21" href="#L21">21</a>          BilanzOdsReader reader = <strong class="jxr_keyword">new</strong> BilanzOdsReader(<span class="jxr_string">"Ausgaben"</span>, Paths.get(resource.getURI()));
 <a class="jxr_linenumber" name="L22" href="#L22">22</a>          assertNotNull(reader);
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>          assertThat(reader.getSource()).hasFileName(<span class="jxr_string">"example-ausgaben.ods"</span>);
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>          assertThat(reader.getSource()).hasFileName(<span class="jxr_string">"example.ods"</span>);
 <a class="jxr_linenumber" name="L24" href="#L24">24</a>          assertThat(reader.getTableName()).isEqualTo(<span class="jxr_string">"Ausgaben"</span>);
 <a class="jxr_linenumber" name="L25" href="#L25">25</a>  
 <a class="jxr_linenumber" name="L26" href="#L26">26</a>          assertThat(reader.extractData().rows()).hasSize(140);
