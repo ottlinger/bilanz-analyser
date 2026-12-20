@@ -54,7 +54,7 @@ public final class BilanzOdsReader {
             }
 
             // ODS default is 1048576 albeit it's only empty rows
-<span class="fc" id="L57">            log.info(&quot;Given table '{}' has {} rows&quot;, this.tableName, table.getRowCount());</span>
+<span class="fc" id="L57">            log.debug(&quot;Given table '{}' has {} rows&quot;, this.tableName, table.getRowCount());</span>
 
 <span class="fc" id="L59">            List&lt;BilanzRow&gt; rows = new ArrayList&lt;&gt;();</span>
 <span class="fc" id="L60">            AtomicInteger counter = new AtomicInteger(0);</span>
@@ -65,7 +65,7 @@ public final class BilanzOdsReader {
 <span class="fc" id="L65">                OdfTableRow row = table.getRowByIndex(rowCount);</span>
 
 <span class="fc bfc" id="L67" title="All 2 branches covered.">                if (counter.get() &gt;= this.maxEmptyLines) {</span>
-<span class="fc" id="L68">                    log.info(&quot;STOPPING due to too many empty lines ({}) after having read {} non-empty rows.&quot;, this.maxEmptyLines, readRows.get());</span>
+<span class="fc" id="L68">                    log.info(&quot;STOPPING due to too many empty lines ({}) after having read {} non-empty rows in '{}'.&quot;, this.maxEmptyLines, readRows.get(), this.tableName);</span>
 <span class="fc" id="L69">                    break;</span>
                 }
 
@@ -88,7 +88,7 @@ public final class BilanzOdsReader {
                 }
             }
 
-<span class="fc" id="L91">            log.info(&quot;Extracted {} rows successfully, while skipping {} not well formatted rows.&quot;, rows.size(), rowsWithParsingErrors.get());</span>
+<span class="fc" id="L91">            log.info(&quot;Extracted {} rows from {} successfully, while skipping {} not well formatted rows.&quot;, rows.size(), this.tableName, rowsWithParsingErrors.get());</span>
 <span class="fc" id="L92">            return result.withRows(rows);</span>
 <span class="nc" id="L93">        } catch (Exception e) {</span>
 <span class="nc" id="L94">            throw new IOException(e);</span>

@@ -1,7 +1,7 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
 ba-web-app,de.aikiit.bilanzanalyser.entity,BilanzRow,0,6,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser,WebAppApplication,5,3,0,0,2,1,1,1,1,1
-ba-web-app,de.aikiit.bilanzanalyser.entity.database,DataInitializer,0,76,0,4,0,15,0,7,0,5
+ba-web-app,de.aikiit.bilanzanalyser.entity.database,DataInitializer,0,77,0,4,0,15,0,7,0,5
 ba-web-app,de.aikiit.bilanzanalyser.upload,UploadStatistics,0,9,0,0,0,4,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.upload,UploadAnalysisService,84,322,7,9,18,64,6,19,2,15
 ba-web-app,de.aikiit.bilanzanalyser.upload,SourceService,0,10,0,0,0,4,0,2,0,2
@@ -14,7 +14,7 @@ ba-web-app,de.aikiit.bilanzanalyser.upload,UploadProgress.WorksheetStatus,0,27,0
 ba-web-app,de.aikiit.bilanzanalyser.upload,SampleDataLoader,81,0,0,0,19,0,3,0,3,0
 ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzRowParserResult,4,88,4,4,0,11,3,8,0,7
 ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzRowParser,5,171,2,20,2,38,2,13,0,4
-ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzOdsReader,6,154,1,9,2,37,1,9,0,5
+ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzOdsReader,6,158,1,9,2,37,1,9,0,5
 ba-web-app,de.aikiit.bilanzanalyser.reader,BilanzRowParserStatistic,13,23,6,0,1,2,4,2,1,2
 ba-web-app,de.aikiit.bilanzanalyser.analyse,CategoryEntry,0,21,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseService,65,451,6,30,5,83,7,35,2,18

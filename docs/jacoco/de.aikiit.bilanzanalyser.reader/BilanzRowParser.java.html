@@ -57,7 +57,7 @@ public final class BilanzRowParser {
 
 <span class="fc" id="L58">            return Optional.of(bilanzRow.build());</span>
 <span class="fc" id="L59">        } catch (Exception e) {</span>
-<span class="fc" id="L60">            log.error(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
+<span class="fc" id="L60">            log.debug(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
 <span class="fc" id="L61">            return Optional.empty();</span>
         }
     }

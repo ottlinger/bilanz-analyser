@@ -27,7 +27,7 @@ import java.util.List;
 <span class="fc" id="L27">            }</span>
 
             // sources that can be used during upload
-<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (String source : List.of(&quot;Ausgaben&quot;, &quot;Einnahmen&quot;)) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (String source : List.of(&quot;Ausgaben&quot;, &quot;Einnahmen&quot;, &quot;HausNK&quot;)) {</span>
 <span class="fc" id="L31">                sourceRepository.findByName(source).orElseGet(() -&gt; {</span>
 <span class="fc" id="L32">                    SourceEntity sourceEntity = new SourceEntity();</span>
 <span class="fc" id="L33">                    sourceEntity.setName(source);</span>
