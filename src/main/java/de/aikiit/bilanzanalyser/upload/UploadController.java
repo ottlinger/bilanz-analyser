@@ -83,7 +83,7 @@ public final class UploadController {
                             worksheets, destination, effectiveMaxEmptyLines, progress);
 
                     if (result != null && !result.isSuccessful()) {
-                        log.error("Batch upload failed: {}", result.getErrorMessage());
+                        log.error("Batch upload failed: {}", result.errorMessage());
                     }
                 } catch (Exception e) {
                     log.error("Unexpected error during batch upload", e);

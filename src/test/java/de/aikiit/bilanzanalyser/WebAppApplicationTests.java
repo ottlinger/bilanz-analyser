@@ -10,6 +10,7 @@ class WebAppApplicationTests {
 
 	@Test
 	void ensureContextLoads() {
+		// ensure that the context loads successfully
 	}
 
 }

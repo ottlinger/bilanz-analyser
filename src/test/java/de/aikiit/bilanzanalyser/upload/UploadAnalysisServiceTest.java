@@ -96,8 +96,8 @@ class UploadAnalysisServiceTest {
         UploadStatistics stats = service.flushDataIntoDatabase(result);
 
         verify(bilanzRowRepository).save(any(BilanzRowEntity.class));
-        assertThat(stats.getSavedCount()).isEqualTo(1);
-        assertThat(stats.getErrorCount()).isEqualTo(0);
+        assertThat(stats.savedCount()).isEqualTo(1);
+        assertThat(stats.errorCount()).isEqualTo(0);
     }
 
     @Test
@@ -113,9 +113,9 @@ class UploadAnalysisServiceTest {
         BatchUploadResult batchResult = spyService.processMultipleWorksheets(worksheets, dummyPath, 25, progress);
 
         assertThat(batchResult.isSuccessful()).isTrue();
-        assertThat(batchResult.getTotalWorksheets()).isEqualTo(2);
-        assertThat(batchResult.getTotalRows()).isEqualTo(8);
-        assertThat(batchResult.getTotalErrors()).isEqualTo(1);
+        assertThat(batchResult.totalWorksheets()).isEqualTo(2);
+        assertThat(batchResult.totalRows()).isEqualTo(8);
+        assertThat(batchResult.totalErrors()).isEqualTo(1);
         assertThat(progress.isCompleted()).isTrue();
         assertThat(progress.isUploading()).isFalse();
         assertThat(progress.getProgress()).isEqualTo(100);

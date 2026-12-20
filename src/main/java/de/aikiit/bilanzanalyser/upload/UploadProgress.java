@@ -1,5 +1,8 @@
 package de.aikiit.bilanzanalyser.upload;
 
+import lombok.Getter;
+import org.jspecify.annotations.NonNull;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +17,7 @@ public final class UploadProgress {
         ERROR
     }
 
+    @Getter
     public static final class WorksheetProgress {
         private final String name;
         private WorksheetStatus status = WorksheetStatus.PENDING;
@@ -26,29 +30,6 @@ public final class UploadProgress {
             this.name = name;
         }
 
-        public String getName() {
-            return name;
-        }
-
-        public WorksheetStatus getStatus() {
-            return status;
-        }
-
-        public int getRows() {
-            return rows;
-        }
-
-        public int getSavedEntries() {
-            return savedEntries;
-        }
-
-        public int getErrors() {
-            return errors;
-        }
-
-        public String getErrorMessage() {
-            return errorMessage;
-        }
     }
 
     private final String jobId;
@@ -171,17 +152,7 @@ public final class UploadProgress {
     }
 
     public synchronized Map<String, Object> toResponseMap() {
-        List<Map<String, Object>> worksheetList = new ArrayList<>();
-        for (WorksheetProgress wp : worksheets) {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("name", wp.name);
-            item.put("status", wp.status.name());
-            item.put("rows", wp.rows);
-            item.put("savedEntries", wp.savedEntries);
-            item.put("errors", wp.errors);
-            item.put("errorMessage", wp.errorMessage);
-            worksheetList.add(item);
-        }
+        List<Map<String, Object>> worksheetList = createWorksheetList();
 
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("jobId", jobId);
@@ -198,5 +169,20 @@ public final class UploadProgress {
         map.put("totalErrors", getTotalErrors());
         map.put("worksheets", worksheetList);
         return map;
+    }
+
+    private @NonNull List<Map<String, Object>> createWorksheetList() {
+        List<Map<String, Object>> worksheetList = new ArrayList<>();
+        for (WorksheetProgress wp : worksheets) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("name", wp.name);
+            item.put("status", wp.status.name());
+            item.put("rows", wp.rows);
+            item.put("savedEntries", wp.savedEntries);
+            item.put("errors", wp.errors);
+            item.put("errorMessage", wp.errorMessage);
+            worksheetList.add(item);
+        }
+        return worksheetList;
     }
 }

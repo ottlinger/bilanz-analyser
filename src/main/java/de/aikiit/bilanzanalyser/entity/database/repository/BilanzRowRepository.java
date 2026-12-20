@@ -11,9 +11,6 @@ import java.util.List;
 
 public interface BilanzRowRepository extends JpaRepository<BilanzRowEntity, Long> {
 
-    @Query("SELECT DISTINCT YEAR(b.date), MONTH(b.date) FROM BilanzRowEntity b WHERE b.date IS NOT NULL ORDER BY YEAR(b.date) DESC, MONTH(b.date) DESC")
-    List<Object[]> findDistinctYearAndMonth();
-
     @Query("SELECT DISTINCT YEAR(b.date), MONTH(b.date) FROM BilanzRowEntity b WHERE b.date IS NOT NULL AND b.source.analysisType = :analysisType ORDER BY YEAR(b.date) DESC, MONTH(b.date) DESC")
     List<Object[]> findDistinctYearAndMonthByAnalysisType(@Param("analysisType") AnalysisType analysisType);
 

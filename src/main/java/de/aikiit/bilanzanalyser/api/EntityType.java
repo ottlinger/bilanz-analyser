@@ -1,8 +1,11 @@
 package de.aikiit.bilanzanalyser.api;
 
+import lombok.Getter;
+
 import java.util.Locale;
 import java.util.Optional;
 
+@Getter
 public enum EntityType {
     BILANZ_ROWS("bilanz-rows", "Bilanz rows"),
     CATEGORIES("categories", "Categories"),
@@ -16,14 +19,6 @@ public enum EntityType {
     EntityType(final String key, final String label) {
         this.key = key;
         this.label = label;
-    }
-
-    public String getKey() {
-        return key;
-    }
-
-    public String getLabel() {
-        return label;
     }
 
     public static Optional<EntityType> fromString(final String raw) {

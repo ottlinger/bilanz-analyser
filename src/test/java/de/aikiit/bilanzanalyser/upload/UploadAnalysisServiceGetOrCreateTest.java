@@ -4,7 +4,6 @@ import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
 import de.aikiit.bilanzanalyser.entity.database.ShopEntity;
 import de.aikiit.bilanzanalyser.entity.database.SourceEntity;
-import de.aikiit.bilanzanalyser.entity.database.repository.BilanzRowRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.PaymentRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.ShopRepository;
@@ -26,8 +25,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UploadAnalysisServiceGetOrCreateTest {
-    @Mock
-    private BilanzRowRepository bilanzRowRepository;
     @Mock
     private ShopRepository shopRepository;
     @Mock

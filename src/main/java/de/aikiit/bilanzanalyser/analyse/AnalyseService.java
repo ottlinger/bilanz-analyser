@@ -31,15 +31,6 @@ public class AnalyseService {
                 .toList();
     }
 
-    public List<CategoryAmount> getMonthlyTotals() {
-        return bilanzRowRepository.sumAmountByMonth().stream()
-                .map(row -> new CategoryAmount(
-                        YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString(),
-                        row[2] instanceof BigDecimal bd ? bd : new BigDecimal(row[2].toString())
-                ))
-                .toList();
-    }
-
     public YearlyAnalysisData getYearlyAnalysis() {
         List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategory();
         return buildYearlyAnalysisData(rows);

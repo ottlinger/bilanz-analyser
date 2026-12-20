@@ -203,7 +203,7 @@ public class UploadAnalysisService {
                     totalErrors += result.errorCount();
 
                     UploadStatistics stats = flushDataIntoDatabase(result);
-                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.getSavedCount(), result.errorCount());
+                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.savedCount(), result.errorCount());
                     processedCount++;
                 } catch (IOException e) {
                     String error = String.format("Fehler beim Verarbeiten des Arbeitsblatts '%s': %s", worksheetName, e.getMessage());
