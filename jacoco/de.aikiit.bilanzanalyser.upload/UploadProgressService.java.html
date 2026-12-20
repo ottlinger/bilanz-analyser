@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UploadProgressService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.upload</a> &gt; <span class="el_source">UploadProgressService.java</span></div><h1>UploadProgressService.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.upload;
+
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+<span class="fc" id="L12">public class UploadProgressService {</span>
+
+<span class="fc" id="L14">    private final Map&lt;String, UploadProgress&gt; jobs = new ConcurrentHashMap&lt;&gt;();</span>
+
+    public UploadProgress createJob(final List&lt;String&gt; worksheets) {
+<span class="nc bnc" id="L17" title="All 2 branches missed.">        if (jobs.size() &gt; 100) {</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">            jobs.entrySet().removeIf(entry -&gt; !entry.getValue().isUploading());</span>
+        }
+<span class="nc" id="L20">        String jobId = UUID.randomUUID().toString();</span>
+<span class="nc" id="L21">        UploadProgress progress = new UploadProgress(jobId, worksheets);</span>
+<span class="nc" id="L22">        jobs.put(jobId, progress);</span>
+<span class="nc" id="L23">        return progress;</span>
+    }
+
+    public Optional&lt;UploadProgress&gt; getJob(final String jobId) {
+<span class="nc" id="L27">        return Optional.ofNullable(jobs.get(jobId));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
