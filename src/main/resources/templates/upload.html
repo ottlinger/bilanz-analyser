@@ -1,5 +1,5 @@
-<!DOCTYPE>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,83 +8,320 @@
     <title>Datei hochladen</title>
 </head>
 <body>
-<div class="container mt-0">
+<div class="container mt-3">
     <h2>Upload ODS-Bilanz</h2>
     <p>
         Zurück zur <a th:href="@{/}"><i class="bi bi-house"></i> Startseite</a>
     </p>
-    <div th:if="${message != null}" class="p-4 alert alert-danger" role="alert">
+
+    <div id="errorAlert" class="p-4 alert alert-danger d-none" role="alert">
         <i class="bi bi-bug"></i>
-        <p th:text="${message}"></p>
+        <span id="errorMessage" class="ms-2"></span>
     </div>
-    <div th:if="${sucmessage != null}" class="p-4 alert alert-success" role="alert">
+
+    <div id="successAlert" class="p-4 alert alert-success d-none" role="alert">
         <i class="bi bi-list-check"></i>
-        <p th:text="${sucmessage}"></p>
-        Go to <a th:href="@{/}"><i class="bi bi-pencil-square"></i> Startpage</a> to continue
+        <span id="successMessage" class="ms-2"></span>
+        <div class="mt-2">
+            Zurück zur <a th:href="@{/}"><i class="bi bi-pencil-square"></i> Startseite</a>, um fortzufahren.
+        </div>
     </div>
 
-    <div th:if="${statistic != null && statistic.isEmpty()}" class="container mt-5">
-        <h2 class="mb-4">Aus der hochgeladenen Datei konnten keine Daten extrahiert werden. Bitte das Format prüfen,
-            anpassen und nochmals versuchen.</h2>
-    </div>
-
-    <div th:if="${statistic != null && !statistic.isEmpty()}" class="container mt-5">
-        <h2 class="mb-4">Prozessierungsergebnisse</h2>
-        <table class="table table-striped table-bordered">
-            <thead class="table-dark">
-            <tr>
-                <th>Kategorie</th>
-                <th>Anzahl</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>Fehler:</td>
-                <td th:text="${statistic.error}"></td>
-            </tr>
-            <tr>
-                <td>Erfolge:</td>
-                <td th:text="${statistic.entries}"></td>
-            </tr>
-            <tr>
-                <td>Summe:</td>
-                <td th:text="${statistic.count}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
-        <div id="form-group">
-            <div class="mb-3">
-                <label for="selectedWorksheet">Tabellenname im Dokument:</label>
-                <select class="form-select" name="selectedWorksheet" id="selectedWorksheet">
-                    <option th:each="worksheet : ${worksheets}"
-                            th:value="${worksheet}"
-                            th:text="${worksheet}"
-                            th:selected="${worksheet == selectedWorksheet}">
-                    </option>
-                </select>
-            </div>
-            <div class="mb-3" style="max-width: 400px;">
-                <label for="maxEmptyLines" class="form-label">
-                    Abbruch nach leeren Zeilen:
-                    <span id="maxEmptyLinesValue" class="badge bg-secondary ms-1"
-                          th:text="${maxEmptyLines != null ? maxEmptyLines : 25}">25</span>
-                </label>
-                <input type="range" class="form-range" id="maxEmptyLines" name="maxEmptyLines"
-                       min="1" max="50" step="1"
-                       th:value="${maxEmptyLines != null ? maxEmptyLines : 25}"
-                       oninput="document.getElementById('maxEmptyLinesValue').textContent = this.value">
-            </div>
-            <div class="mb-3">
-                <label for="file-upload">Dateiauswahl</label>
-                <input type="file" class="form-control" name="file" id="file-upload">
+    <!-- Upload Form Section -->
+    <form th:action="@{/upload}" th:data-progress-url="@{/upload/progress/}" method="post" enctype="multipart/form-data" id="uploadForm">
+        <div class="mb-3">
+            <label class="form-label">Automatisch verarbeitete Arbeitsblätter (in dieser Reihenfolge):</label>
+            <div>
+                <span th:each="worksheet, iterStat : ${worksheets}"
+                      class="badge bg-info text-dark me-2"
+                      th:text="${iterStat.count + '. ' + worksheet}">
+                </span>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">Upload</button>
+
+        <div class="mb-3" style="max-width: 400px;">
+            <label for="maxEmptyLines" class="form-label">
+                Abbruch nach leeren Zeilen:
+                <span id="maxEmptyLinesValue" class="badge bg-secondary ms-1"
+                      th:text="${maxEmptyLines != null ? maxEmptyLines : 25}">25</span>
+            </label>
+            <input type="range" class="form-range" id="maxEmptyLines" name="maxEmptyLines"
+                   min="1" max="50" step="1"
+                   th:value="${maxEmptyLines != null ? maxEmptyLines : 25}"
+                   oninput="document.getElementById('maxEmptyLinesValue').textContent = this.value">
+        </div>
+
+        <div class="mb-3" style="max-width: 500px;">
+            <label for="file-upload" class="form-label">Dateiauswahl (.ods)</label>
+            <input type="file" class="form-control" name="file" id="file-upload" accept=".ods">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+            <i class="bi bi-upload me-1"></i> Upload
+        </button>
     </form>
+
+    <!-- Progress Section -->
+    <div id="progressSection" class="d-none mt-4">
+        <h3 class="mb-3">Upload-Fortschritt</h3>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span id="statusMessage">Vorbereitung...</span>
+                <span id="progressPercentage" class="badge bg-primary">0%</span>
+            </div>
+            <div class="progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <strong>Aktuelles Arbeitsblatt:</strong>
+            <span id="currentWorksheet" class="ms-1">-</span>
+        </div>
+
+        <ul id="worksheetStatusList" class="list-group mb-4"></ul>
+
+        <div id="resultSection" class="d-none mt-4">
+            <h4 class="mb-3">Prozessierungsergebnisse</h4>
+            <div id="emptyResultNotice" class="alert alert-warning d-none">
+                Aus der hochgeladenen Datei konnten keine Daten extrahiert werden. Bitte das Format prüfen, anpassen und nochmals versuchen.
+            </div>
+            <table id="resultTable" class="table table-striped table-bordered d-none">
+                <thead class="table-dark">
+                <tr>
+                    <th>Kategorie</th>
+                    <th>Anzahl</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Fehler:</td>
+                    <td id="resultErrors">0</td>
+                </tr>
+                <tr>
+                    <td>Erfolge:</td>
+                    <td id="resultEntries">0</td>
+                </tr>
+                <tr>
+                    <td>Summe:</td>
+                    <td id="resultRows">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <button type="button" class="btn btn-secondary mt-2" id="resetBtn">
+                <i class="bi bi-arrow-repeat me-1"></i> Weitere Datei hochladen
+            </button>
+        </div>
+    </div>
 </div>
+
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script>
+    const uploadForm = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('file-upload');
+    const submitBtn = document.getElementById('submitBtn');
+    const progressSection = document.getElementById('progressSection');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercentage = document.getElementById('progressPercentage');
+    const currentWorksheet = document.getElementById('currentWorksheet');
+    const statusMessage = document.getElementById('statusMessage');
+    const worksheetStatusList = document.getElementById('worksheetStatusList');
+    const errorAlert = document.getElementById('errorAlert');
+    const errorMessage = document.getElementById('errorMessage');
+    const successAlert = document.getElementById('successAlert');
+    const successMessage = document.getElementById('successMessage');
+    const resultSection = document.getElementById('resultSection');
+    const emptyResultNotice = document.getElementById('emptyResultNotice');
+    const resultTable = document.getElementById('resultTable');
+    const resultErrors = document.getElementById('resultErrors');
+    const resultEntries = document.getElementById('resultEntries');
+    const resultRows = document.getElementById('resultRows');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let progressInterval = null;
+
+    uploadForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        hideAlerts();
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+            showError('Bitte wählen Sie eine Datei aus.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        const formData = new FormData(uploadForm);
+        const uploadUrl = uploadForm.getAttribute('action');
+        const progressBaseUrl = uploadForm.getAttribute('data-progress-url');
+
+        try {
+            const response = await fetch(uploadUrl, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                submitBtn.disabled = false;
+                showError(data.error || 'Upload fehlgeschlagen.');
+                return;
+            }
+
+            uploadForm.classList.add('d-none');
+            progressSection.classList.remove('d-none');
+            resultSection.classList.add('d-none');
+            progressBar.classList.add('progress-bar-animated');
+
+            startProgressPolling(progressBaseUrl + data.jobId);
+        } catch (error) {
+            submitBtn.disabled = false;
+            showError('Upload fehlgeschlagen: ' + error.message);
+        }
+    });
+
+    resetBtn.addEventListener('click', function () {
+        if (progressInterval) {
+            clearInterval(progressInterval);
+            progressInterval = null;
+        }
+        hideAlerts();
+        progressSection.classList.add('d-none');
+        resultSection.classList.add('d-none');
+        uploadForm.classList.remove('d-none');
+        uploadForm.reset();
+        document.getElementById('maxEmptyLinesValue').textContent = document.getElementById('maxEmptyLines').value;
+        submitBtn.disabled = false;
+    });
+
+    function startProgressPolling(progressUrl) {
+        if (progressInterval) {
+            clearInterval(progressInterval);
+        }
+        pollProgress(progressUrl);
+        progressInterval = setInterval(() => pollProgress(progressUrl), 400);
+    }
+
+    async function pollProgress(progressUrl) {
+        try {
+            const response = await fetch(progressUrl);
+            if (!response.ok) {
+                throw new Error('Fortschritt konnte nicht abgerufen werden (HTTP ' + response.status + ').');
+            }
+            const data = await response.json();
+            updateProgressDisplay(data);
+
+            if (!data.uploading) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+                progressBar.classList.remove('progress-bar-animated');
+                submitBtn.disabled = false;
+
+                if (data.completed) {
+                    showSuccess(data.message || 'Upload abgeschlossen.');
+                    showResultStatistics(data);
+                } else if (data.errorMessage) {
+                    showError(data.errorMessage);
+                    resultSection.classList.remove('d-none');
+                }
+            }
+        } catch (error) {
+            clearInterval(progressInterval);
+            progressInterval = null;
+            progressBar.classList.remove('progress-bar-animated');
+            submitBtn.disabled = false;
+            showError('Fehler beim Abrufen des Fortschritts: ' + error.message);
+        }
+    }
+
+    function updateProgressDisplay(data) {
+        const pct = data.progress || 0;
+        progressBar.style.width = pct + '%';
+        progressPercentage.textContent = pct + '%';
+
+        if (data.currentWorksheet) {
+            currentWorksheet.textContent = data.currentWorksheet + ' (' + data.currentIndex + '/' + data.totalWorksheets + ')';
+        } else if (data.completed) {
+            currentWorksheet.textContent = 'Alle Arbeitsblätter abgeschlossen';
+        } else {
+            currentWorksheet.textContent = '-';
+        }
+
+        if (data.message) {
+            statusMessage.textContent = data.message;
+        }
+
+        renderWorksheetList(data.worksheets || []);
+    }
+
+    function renderWorksheetList(worksheets) {
+        worksheetStatusList.innerHTML = '';
+        worksheets.forEach(ws => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center';
+
+            const left = document.createElement('span');
+            const badge = document.createElement('span');
+
+            if (ws.status === 'PROCESSING') {
+                left.innerHTML = '<span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span><strong>' + escapeHtml(ws.name) + '</strong>';
+                badge.className = 'badge bg-primary';
+                badge.textContent = 'Wird verarbeitet...';
+            } else if (ws.status === 'COMPLETED') {
+                left.innerHTML = '<i class="bi bi-check-circle-fill text-success me-2"></i>' + escapeHtml(ws.name);
+                badge.className = 'badge bg-success';
+                badge.textContent = ws.savedEntries + ' Erfolge / ' + ws.errors + ' Fehler';
+            } else if (ws.status === 'ERROR') {
+                left.innerHTML = '<i class="bi bi-x-circle-fill text-danger me-2"></i>' + escapeHtml(ws.name);
+                badge.className = 'badge bg-danger';
+                badge.textContent = ws.errorMessage || 'Fehler';
+            } else {
+                left.innerHTML = '<i class="bi bi-clock text-muted me-2"></i>' + escapeHtml(ws.name);
+                badge.className = 'badge bg-secondary';
+                badge.textContent = 'Wartend';
+            }
+
+            li.appendChild(left);
+            li.appendChild(badge);
+            worksheetStatusList.appendChild(li);
+        });
+    }
+
+    function showResultStatistics(data) {
+        resultSection.classList.remove('d-none');
+        if ((data.processedRows || 0) === 0 && (data.totalErrors || 0) === 0) {
+            emptyResultNotice.classList.remove('d-none');
+            resultTable.classList.add('d-none');
+        } else {
+            emptyResultNotice.classList.add('d-none');
+            resultTable.classList.remove('d-none');
+            resultErrors.textContent = data.totalErrors;
+            resultEntries.textContent = data.savedEntries;
+            resultRows.textContent = data.processedRows;
+        }
+    }
+
+    function hideAlerts() {
+        errorAlert.classList.add('d-none');
+        successAlert.classList.add('d-none');
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorAlert.classList.remove('d-none');
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successAlert.classList.remove('d-none');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
 </body>
 </html>

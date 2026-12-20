@@ -19,14 +19,18 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -82,14 +86,43 @@ class UploadAnalysisServiceTest {
 
         BilanzRowParserResult result = mock(BilanzRowParserResult.class);
         when(result.rows()).thenReturn(List.of(row));
+        when(result.errorCount()).thenReturn(0);
 
         when(shopRepository.findByName(any())).thenReturn(Optional.of(new ShopEntity()));
         when(paymentRepository.findByName(any())).thenReturn(Optional.of(new PaymentEntity()));
         when(categoryRepository.findByName(any())).thenReturn(Optional.of(new CategoryEntity()));
         when(sourceRepository.findByName(any())).thenReturn(Optional.of(new SourceEntity()));
 
-        service.flushDataIntoDatabase(result);
+        UploadStatistics stats = service.flushDataIntoDatabase(result);
 
         verify(bilanzRowRepository).save(any(BilanzRowEntity.class));
+        assertThat(stats.getSavedCount()).isEqualTo(1);
+        assertThat(stats.getErrorCount()).isEqualTo(0);
+    }
+
+    @Test
+    void processMultipleWorksheets_shouldProcessAllWorksheetsInOrder() throws IOException {
+        UploadAnalysisService spyService = spy(service);
+        Path dummyPath = Path.of("dummy.ods");
+        List<String> worksheets = List.of("Ausgaben", "Einnahmen");
+        UploadProgress progress = new UploadProgress("job-1", worksheets);
+
+        doReturn(new BilanzRowParserResult(1, 5, List.of())).when(spyService).processFile("Ausgaben", dummyPath, 25);
+        doReturn(new BilanzRowParserResult(0, 3, List.of())).when(spyService).processFile("Einnahmen", dummyPath, 25);
+
+        BatchUploadResult batchResult = spyService.processMultipleWorksheets(worksheets, dummyPath, 25, progress);
+
+        assertThat(batchResult.isSuccessful()).isTrue();
+        assertThat(batchResult.getTotalWorksheets()).isEqualTo(2);
+        assertThat(batchResult.getTotalRows()).isEqualTo(8);
+        assertThat(batchResult.getTotalErrors()).isEqualTo(1);
+        assertThat(progress.isCompleted()).isTrue();
+        assertThat(progress.isUploading()).isFalse();
+        assertThat(progress.getProgress()).isEqualTo(100);
+        assertThat(progress.getTotalRows()).isEqualTo(8);
+        assertThat(progress.getTotalErrors()).isEqualTo(1);
+
+        verify(spyService).processFile("Ausgaben", dummyPath, 25);
+        verify(spyService).processFile("Einnahmen", dummyPath, 25);
     }
 }

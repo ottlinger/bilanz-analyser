@@ -1,26 +1,26 @@
 package de.aikiit.bilanzanalyser.upload;
 
-import de.aikiit.bilanzanalyser.reader.BilanzRowParserResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -32,65 +32,26 @@ class UploadControllerTest {
     private UploadAnalysisService uploadAnalysisService;
     @Mock
     private SourceService sourceService;
+    @Mock
+    private UploadProgressService progressService;
 
     @InjectMocks
     private UploadController uploadController;
 
     @BeforeEach
     void setUp() {
-        // Set tempDir manually (since @Value is not injected in unit tests)
         ReflectionTestUtils.setField(uploadController, "tempDir", System.getProperty("java.io.tmpdir"));
-        when(sourceService.getSources()).thenReturn(List.of("Ausgaben", "Einnahmen"));
-        ReflectionTestUtils.setField(uploadController, "sourceService", sourceService);
     }
 
     @Test
     void testUploadPage() {
+        when(sourceService.getSources()).thenReturn(List.of("Ausgaben", "Einnahmen"));
+
         ModelAndView mav = uploadController.upload();
 
-        assertEquals("upload", mav.getViewName());
-        assertTrue(mav.getModel().containsKey("worksheets"));
-        assertEquals("Ausgaben", mav.getModel().get("selectedWorksheet"));
-        assertEquals(25, mav.getModel().get("maxEmptyLines"));
-    }
-
-    @Test
-    void testHandleFileUpload_success() throws Exception {
-        MockMultipartFile file = new MockMultipartFile(
-                "file",
-                "test.ods",
-                "application/vnd.oasis.opendocument.spreadsheet",
-                "dummy content".getBytes()
-        );
-
-        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(15))).thenReturn(new BilanzRowParserResult(1, 42, Collections.emptyList()));
-
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 15);
-
-        assertEquals("upload", mav.getViewName());
-        assertTrue(mav.getModel().containsKey("sucmessage"));
-        assertTrue(((String) mav.getModel().get("sucmessage")).contains("42"));
-        assertTrue(mav.getModel().containsKey("statistic"));
-        assertEquals(15, mav.getModel().get("maxEmptyLines"));
-
-        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(15));
-    }
-
-    @Test
-    void testHandleFileUpload_invalidWorksheet() {
-        MockMultipartFile file = new MockMultipartFile(
-                "file",
-                "test.ods",
-                "application/vnd.oasis.opendocument.spreadsheet",
-                "dummy content".getBytes()
-        );
-
-        ModelAndView mav = uploadController.handleFileUpload(file, "INVALID", 10);
-
-        assertEquals("upload", mav.getViewName());
-        assertEquals("Invalid worksheet selected", mav.getModel().get("message"));
-
-        verifyNoInteractions(uploadAnalysisService);
+        assertThat(mav.getViewName()).isEqualTo("upload");
+        assertThat(mav.getModel().get("worksheets")).isEqualTo(List.of("Ausgaben", "Einnahmen"));
+        assertThat(mav.getModel().get("maxEmptyLines")).isEqualTo(25);
     }
 
     @Test
@@ -102,9 +63,11 @@ class UploadControllerTest {
                 new byte[0]
         );
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
+        ResponseEntity<Map<String, Object>> response = uploadController.handleFileUpload(file, 10);
 
-        assertEquals("Please select a file to upload", mav.getModel().get("message"));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).containsKey("error");
+        assertThat(response.getBody().get("error").toString()).contains("Datei");
         verifyNoInteractions(uploadAnalysisService);
     }
 
@@ -117,14 +80,18 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
+        ResponseEntity<Map<String, Object>> response = uploadController.handleFileUpload(file, 10);
 
-        assertEquals("Only ODS spreadsheet files allowed", mav.getModel().get("message"));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).containsKey("error");
+        assertThat(response.getBody().get("error").toString()).contains("ODS");
         verifyNoInteractions(uploadAnalysisService);
     }
 
     @Test
-    void testHandleFileUpload_exceptionHandling() throws Exception {
+    void testHandleFileUpload_noWorksheets() {
+        when(sourceService.getSources()).thenReturn(List.of());
+
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "test.ods",
@@ -132,12 +99,65 @@ class UploadControllerTest {
                 "dummy content".getBytes()
         );
 
-        when(uploadAnalysisService.processFile(eq("Ausgaben"), any(Path.class), eq(10)))
-                .thenThrow(new IOException("Processing error"));
+        ResponseEntity<Map<String, Object>> response = uploadController.handleFileUpload(file, 10);
 
-        ModelAndView mav = uploadController.handleFileUpload(file, "Ausgaben", 10);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).containsKey("error");
+        assertThat(response.getBody().get("error").toString()).contains("Arbeitsblätter");
+        verifyNoInteractions(uploadAnalysisService);
+    }
 
-        assertTrue(((String) mav.getModel().get("message")).contains("Upload failed"));
-        verify(uploadAnalysisService, times(1)).processFile(eq("Ausgaben"), any(Path.class), eq(10));
+    @Test
+    void testHandleFileUpload_success() {
+        List<String> worksheets = List.of("Ausgaben", "Einnahmen");
+        UploadProgress progress = new UploadProgress("job-123", worksheets);
+        when(sourceService.getSources()).thenReturn(worksheets);
+        when(progressService.createJob(worksheets)).thenReturn(progress);
+        when(uploadAnalysisService.processMultipleWorksheets(eq(worksheets), any(Path.class), eq(10), eq(progress)))
+                .thenReturn(BatchUploadResult.success(2, 42, 0));
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "test.ods",
+                "application/vnd.oasis.opendocument.spreadsheet",
+                "dummy content".getBytes()
+        );
+
+        ResponseEntity<Map<String, Object>> response = uploadController.handleFileUpload(file, 10);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsEntry("jobId", "job-123");
+        assertThat(response.getBody()).containsEntry("worksheets", worksheets);
+
+        verify(uploadAnalysisService, timeout(2000))
+                .processMultipleWorksheets(eq(worksheets), any(Path.class), eq(10), eq(progress));
+    }
+
+    @Test
+    void testGetUploadProgress_found() {
+        UploadProgress progress = new UploadProgress("job-123", List.of("Ausgaben", "Einnahmen"));
+        progress.startWorksheet("Ausgaben", 0);
+        when(progressService.getJob("job-123")).thenReturn(Optional.of(progress));
+
+        ResponseEntity<Map<String, Object>> response = uploadController.getUploadProgress("job-123");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody())
+                .containsEntry("jobId", "job-123")
+                .containsEntry("uploading", true)
+                .containsEntry("currentWorksheet", "Ausgaben")
+                .containsEntry("currentIndex", 1)
+                .containsEntry("totalWorksheets", 2)
+                .containsEntry("progress", 0)
+                .containsEntry("completed", false);
+    }
+
+    @Test
+    void testGetUploadProgress_notFound() {
+        when(progressService.getJob("unknown")).thenReturn(Optional.empty());
+
+        ResponseEntity<Map<String, Object>> response = uploadController.getUploadProgress("unknown");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }

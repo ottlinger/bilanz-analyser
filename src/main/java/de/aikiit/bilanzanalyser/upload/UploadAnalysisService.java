@@ -20,8 +20,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+
 
 @Service
 @Log4j2
@@ -66,10 +68,17 @@ public class UploadAnalysisService {
         return reader.extractData();
     }
 
+    /**
+     * Flushes data into the database and returns statistics.
+     *
+     * @param data the parsed data to flush
+     * @return statistics about the flushed data
+     */
     @Transactional
-    public void flushDataIntoDatabase(final BilanzRowParserResult data) {
+    public UploadStatistics flushDataIntoDatabase(final BilanzRowParserResult data) {
         long start = System.nanoTime();
         log.info("Starting to flush data into database...");
+        int savedCount = 0;
 
         for (BilanzRow row : data.rows()) {
             BilanzRowEntity entity = new BilanzRowEntity();
@@ -81,9 +90,11 @@ public class UploadAnalysisService {
             entity.setCategory(getOrCreateCategory(row.getCategory()));
             entity.setSource(getOrCreateSource(row.getSource()));
             bilanzRowRepository.save(entity);
+            savedCount++;
         }
 
         log.info("Successfully flushed {} entries into database in {} ms.", data.rowCount(), (System.nanoTime() - start) / 1_000_000);
+        return new UploadStatistics(savedCount, data.errorCount());
     }
 
     /**
@@ -161,4 +172,61 @@ public class UploadAnalysisService {
         return value == null || value.isBlank() ? "<empty>" : value.trim();
     }
 
+    /**
+     * Processes multiple worksheets from a single file.
+     *
+     * @param worksheets    list of worksheet names to process
+     * @param spreadsheet   path to the spreadsheet file
+     * @param maxEmptyLines number of empty lines before stopping
+     * @param progress      progress tracker to update
+     * @return batch upload result with statistics
+     */
+    public BatchUploadResult processMultipleWorksheets(final List<String> worksheets,
+                                                       final Path spreadsheet,
+                                                       final int maxEmptyLines,
+                                                       final UploadProgress progress) {
+        int totalRows = 0;
+        int totalErrors = 0;
+        int processedCount = 0;
+
+        try {
+            for (int i = 0; i < worksheets.size(); i++) {
+                String worksheetName = worksheets.get(i);
+                try {
+                    progress.startWorksheet(worksheetName, i);
+                    log.info("Processing worksheet {}/{}: {}", i + 1, worksheets.size(), worksheetName);
+
+                    BilanzRowParserResult result = processFile(worksheetName, spreadsheet, maxEmptyLines);
+                    totalRows += result.rowCount();
+                    totalErrors += result.errorCount();
+
+                    UploadStatistics stats = flushDataIntoDatabase(result);
+                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.getSavedCount(), result.errorCount());
+                    processedCount++;
+                } catch (IOException e) {
+                    String error = String.format("Fehler beim Verarbeiten des Arbeitsblatts '%s': %s", worksheetName, e.getMessage());
+                    log.error(error, e);
+                    progress.failWorksheet(worksheetName, error);
+                    if (i == worksheets.size() - 1 && processedCount == 0) {
+                        progress.fail(error);
+                        return BatchUploadResult.error(error);
+                    }
+                }
+            }
+
+            if (processedCount == 0 && !worksheets.isEmpty()) {
+                String error = "Keines der Arbeitsblätter konnte verarbeitet werden.";
+                progress.fail(error);
+                return BatchUploadResult.error(error);
+            }
+
+            progress.finish();
+            return BatchUploadResult.success(worksheets.size(), totalRows, totalErrors);
+        } catch (Exception e) {
+            String error = "Batch-Upload fehlgeschlagen: " + e.getMessage();
+            log.error(error, e);
+            progress.fail(error);
+            return BatchUploadResult.partial(worksheets.size(), processedCount, totalRows, totalErrors, error);
+        }
+    }
 }
