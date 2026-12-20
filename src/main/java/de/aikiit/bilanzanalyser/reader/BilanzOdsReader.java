@@ -21,6 +21,9 @@ import static de.aikiit.bilanzanalyser.reader.BilanzRowParser.fromOdfTableRow;
 @Log4j2
 public final class BilanzOdsReader {
 
+    /**
+     * How many "empty"-interpreted lines need to pass before we stop the processing.
+     */
     public static final int DEFAULT_MAX_EMPTY_LINES = 25;
 
     private String tableName;
