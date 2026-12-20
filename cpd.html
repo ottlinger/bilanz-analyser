@@ -89,7 +89,7 @@
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.AUSGABEN.getSheetName()));</pre></td></tr></table></section></section>        </main>
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueByAnalysisType(month.trim(), parsedDimension.get(), value.trim(), AnalysisType.EXPENSE));</pre></td></tr></table></section></section>        </main>
       </div>
     </div>
     <hr/>

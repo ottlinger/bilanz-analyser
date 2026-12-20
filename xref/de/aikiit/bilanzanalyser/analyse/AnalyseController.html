@@ -8,7 +8,7 @@
 <div id="overview"><a href="../../../../../apidocs/de/aikiit/bilanzanalyser/analyse/AnalyseController.html">View Javadoc</a></div><pre>
 <a class="jxr_linenumber" name="L1" href="#L1">1</a>   <strong class="jxr_keyword">package</strong> de.aikiit.bilanzanalyser.analyse;
 <a class="jxr_linenumber" name="L2" href="#L2">2</a>   
-<a class="jxr_linenumber" name="L3" href="#L3">3</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.Worksheet;
+<a class="jxr_linenumber" name="L3" href="#L3">3</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.AnalysisType;
 <a class="jxr_linenumber" name="L4" href="#L4">4</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 <a class="jxr_linenumber" name="L5" href="#L5">5</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 <a class="jxr_linenumber" name="L6" href="#L6">6</a>   <strong class="jxr_keyword">import</strong> de.aikiit.bilanzanalyser.upload.SourceService;
@@ -40,7 +40,7 @@
 <a class="jxr_linenumber" name="L32" href="#L32">32</a>      <strong class="jxr_keyword">public</strong> ModelAndView analyse() {
 <a class="jxr_linenumber" name="L33" href="#L33">33</a>          ModelAndView mav = <strong class="jxr_keyword">new</strong> ModelAndView(<span class="jxr_string">"analyse"</span>);
 <a class="jxr_linenumber" name="L34" href="#L34">34</a>          mav.addObject(<span class="jxr_string">"sources"</span>, sourceService.getSources());
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>          mav.addObject(<span class="jxr_string">"months"</span>, analyseService.getAvailableMonthsBySource(Worksheet.AUSGABEN.getSheetName()));
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>          mav.addObject(<span class="jxr_string">"months"</span>, analyseService.getAvailableMonthsByAnalysisType(AnalysisType.EXPENSE));
 <a class="jxr_linenumber" name="L36" href="#L36">36</a>          <strong class="jxr_keyword">return</strong> mav;
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>      }
 <a class="jxr_linenumber" name="L38" href="#L38">38</a>  
@@ -48,7 +48,7 @@
 <a class="jxr_linenumber" name="L40" href="#L40">40</a>      <strong class="jxr_keyword">public</strong> ModelAndView analyseIncome() {
 <a class="jxr_linenumber" name="L41" href="#L41">41</a>          ModelAndView mav = <strong class="jxr_keyword">new</strong> ModelAndView(<span class="jxr_string">"analyse-income"</span>);
 <a class="jxr_linenumber" name="L42" href="#L42">42</a>          mav.addObject(<span class="jxr_string">"sources"</span>, sourceService.getSources());
-<a class="jxr_linenumber" name="L43" href="#L43">43</a>          mav.addObject(<span class="jxr_string">"months"</span>, analyseService.getAvailableMonthsBySource(Worksheet.EINNAHMEN.getSheetName()));
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>          mav.addObject(<span class="jxr_string">"months"</span>, analyseService.getAvailableMonthsByAnalysisType(AnalysisType.INCOME));
 <a class="jxr_linenumber" name="L44" href="#L44">44</a>          <strong class="jxr_keyword">return</strong> mav;
 <a class="jxr_linenumber" name="L45" href="#L45">45</a>      }
 <a class="jxr_linenumber" name="L46" href="#L46">46</a>  
@@ -69,12 +69,12 @@
 <a class="jxr_linenumber" name="L61" href="#L61">61</a>  
 <a class="jxr_linenumber" name="L62" href="#L62">62</a>      @GetMapping(<span class="jxr_string">"/api/analyse/yearly"</span>)
 <a class="jxr_linenumber" name="L63" href="#L63">63</a>      <strong class="jxr_keyword">public</strong> <a name="YearlyAnalysisData" href="../../../../de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#YearlyAnalysisData">YearlyAnalysisData</a> getYearlyAnalysis() {
-<a class="jxr_linenumber" name="L64" href="#L64">64</a>          <strong class="jxr_keyword">return</strong> analyseService.getYearlyAnalysisBySource(Worksheet.AUSGABEN.getSheetName());
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>          <strong class="jxr_keyword">return</strong> analyseService.getYearlyAnalysisByAnalysisType(AnalysisType.EXPENSE);
 <a class="jxr_linenumber" name="L65" href="#L65">65</a>      }
 <a class="jxr_linenumber" name="L66" href="#L66">66</a>  
 <a class="jxr_linenumber" name="L67" href="#L67">67</a>      @GetMapping(<span class="jxr_string">"/api/analyse-income/yearly"</span>)
 <a class="jxr_linenumber" name="L68" href="#L68">68</a>      <strong class="jxr_keyword">public</strong> <a name="YearlyAnalysisData" href="../../../../de/aikiit/bilanzanalyser/analyse/YearlyAnalysisData.html#YearlyAnalysisData">YearlyAnalysisData</a> getYearlyAnalysisIncome() {
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>          <strong class="jxr_keyword">return</strong> analyseService.getYearlyAnalysisBySource(Worksheet.EINNAHMEN.getSheetName());
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>          <strong class="jxr_keyword">return</strong> analyseService.getYearlyAnalysisByAnalysisType(AnalysisType.INCOME);
 <a class="jxr_linenumber" name="L70" href="#L70">70</a>      }
 <a class="jxr_linenumber" name="L71" href="#L71">71</a>  
 <a class="jxr_linenumber" name="L72" href="#L72">72</a>      @GetMapping(<span class="jxr_string">"/api/analyse/categories"</span>)
@@ -98,7 +98,7 @@
 <a class="jxr_linenumber" name="L90" href="#L90">90</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L91" href="#L91">91</a>          }
 <a class="jxr_linenumber" name="L92" href="#L92">92</a>          <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L93" href="#L93">93</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.AUSGABEN.getSheetName()));
+<a class="jxr_linenumber" name="L93" href="#L93">93</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getAmountsForMonthByAnalysisType(month.trim(), parsedDimension.get(), AnalysisType.EXPENSE));
 <a class="jxr_linenumber" name="L94" href="#L94">94</a>          } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
 <a class="jxr_linenumber" name="L95" href="#L95">95</a>              <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L96" href="#L96">96</a>          }
@@ -113,7 +113,7 @@
 <a class="jxr_linenumber" name="L105" href="#L105">105</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L106" href="#L106">106</a>         }
 <a class="jxr_linenumber" name="L107" href="#L107">107</a>         <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L108" href="#L108">108</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.EINNAHMEN.getSheetName()));
+<a class="jxr_linenumber" name="L108" href="#L108">108</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getAmountsForMonthByAnalysisType(month.trim(), parsedDimension.get(), AnalysisType.INCOME));
 <a class="jxr_linenumber" name="L109" href="#L109">109</a>         } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
 <a class="jxr_linenumber" name="L110" href="#L110">110</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L111" href="#L111">111</a>         }
@@ -129,7 +129,7 @@
 <a class="jxr_linenumber" name="L121" href="#L121">121</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L122" href="#L122">122</a>         }
 <a class="jxr_linenumber" name="L123" href="#L123">123</a>         <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L124" href="#L124">124</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.AUSGABEN.getSheetName()));
+<a class="jxr_linenumber" name="L124" href="#L124">124</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getEntriesForMonthAndValueByAnalysisType(month.trim(), parsedDimension.get(), value.trim(), AnalysisType.EXPENSE));
 <a class="jxr_linenumber" name="L125" href="#L125">125</a>         } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
 <a class="jxr_linenumber" name="L126" href="#L126">126</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L127" href="#L127">127</a>         }
@@ -145,7 +145,7 @@
 <a class="jxr_linenumber" name="L137" href="#L137">137</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L138" href="#L138">138</a>         }
 <a class="jxr_linenumber" name="L139" href="#L139">139</a>         <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L140" href="#L140">140</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.EINNAHMEN.getSheetName()));
+<a class="jxr_linenumber" name="L140" href="#L140">140</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.ok(analyseService.getEntriesForMonthAndValueByAnalysisType(month.trim(), parsedDimension.get(), value.trim(), AnalysisType.INCOME));
 <a class="jxr_linenumber" name="L141" href="#L141">141</a>         } <strong class="jxr_keyword">catch</strong> (DateTimeParseException e) {
 <a class="jxr_linenumber" name="L142" href="#L142">142</a>             <strong class="jxr_keyword">return</strong> ResponseEntity.badRequest().build();
 <a class="jxr_linenumber" name="L143" href="#L143">143</a>         }
