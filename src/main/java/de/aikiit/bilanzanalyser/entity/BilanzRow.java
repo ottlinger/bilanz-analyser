@@ -22,5 +22,5 @@ public class BilanzRow {
     private String payment;
     private String category;
     @Builder.Default
-    private String source = "Ausgaben";
+    private String source = Worksheet.AUSGABEN.getSheetName();
 }

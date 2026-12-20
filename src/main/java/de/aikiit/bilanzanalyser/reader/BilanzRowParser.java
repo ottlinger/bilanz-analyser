@@ -1,6 +1,7 @@
 package de.aikiit.bilanzanalyser.reader;
 
 import de.aikiit.bilanzanalyser.entity.BilanzRow;
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -40,7 +41,10 @@ public final class BilanzRowParser {
                     .source(sourceName);
 
             // Different column mapping for income (Einnahmen) vs spending (Ausgaben)
-            if ("Einnahmen".equals(sourceName)) {
+            boolean isIncome = Worksheet.fromSheetName(sourceName)
+                    .map(Worksheet::isIncome)
+                    .orElse(false);
+            if (isIncome) {
                 // For income: column 3 is category, column 4 is payment, no shop column
                 bilanzRow.category(row.getCellByIndex(3).getStringValue());
             } else {

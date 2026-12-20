@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.entity.database;
 
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import de.aikiit.bilanzanalyser.entity.database.repository.PaymentRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.SourceRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -27,10 +28,11 @@ public class DataInitializer {
             }
 
             // sources that can be used during upload as worksheet titles
-            for (String source : List.of("Ausgaben", "Einnahmen", "HausNK", "regelmäßige Ausgaben")) {
-                sourceRepository.findByName(source).orElseGet(() -> {
+            for (Worksheet worksheet : Worksheet.values()) {
+                sourceRepository.findByName(worksheet.getSheetName()).orElseGet(() -> {
                     SourceEntity sourceEntity = new SourceEntity();
-                    sourceEntity.setName(source);
+                    sourceEntity.setName(worksheet.getSheetName());
+                    sourceEntity.setAnalysisType(worksheet.getAnalysisType());
                     return sourceRepository.save(sourceEntity);
                 });
             }

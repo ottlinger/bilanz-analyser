@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.analyse;
 
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 import de.aikiit.bilanzanalyser.upload.SourceService;
@@ -31,7 +32,7 @@ public final class AnalyseController {
     public ModelAndView analyse() {
         ModelAndView mav = new ModelAndView("analyse");
         mav.addObject("sources", sourceService.getSources());
-        mav.addObject("months", analyseService.getAvailableMonthsBySource("Ausgaben"));
+        mav.addObject("months", analyseService.getAvailableMonthsBySource(Worksheet.AUSGABEN.getSheetName()));
         return mav;
     }
 
@@ -39,7 +40,7 @@ public final class AnalyseController {
     public ModelAndView analyseIncome() {
         ModelAndView mav = new ModelAndView("analyse-income");
         mav.addObject("sources", sourceService.getSources());
-        mav.addObject("months", analyseService.getAvailableMonthsBySource("Einnahmen"));
+        mav.addObject("months", analyseService.getAvailableMonthsBySource(Worksheet.EINNAHMEN.getSheetName()));
         return mav;
     }
 
@@ -60,12 +61,12 @@ public final class AnalyseController {
 
     @GetMapping("/api/analyse/yearly")
     public YearlyAnalysisData getYearlyAnalysis() {
-        return analyseService.getYearlyAnalysisBySource("Ausgaben");
+        return analyseService.getYearlyAnalysisBySource(Worksheet.AUSGABEN.getSheetName());
     }
 
     @GetMapping("/api/analyse-income/yearly")
     public YearlyAnalysisData getYearlyAnalysisIncome() {
-        return analyseService.getYearlyAnalysisBySource("Einnahmen");
+        return analyseService.getYearlyAnalysisBySource(Worksheet.EINNAHMEN.getSheetName());
     }
 
     @GetMapping("/api/analyse/categories")
@@ -89,7 +90,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), "Ausgaben"));
+            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.AUSGABEN.getSheetName()));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -104,7 +105,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), "Einnahmen"));
+            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.EINNAHMEN.getSheetName()));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -120,7 +121,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), "Ausgaben"));
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.AUSGABEN.getSheetName()));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -136,7 +137,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), "Einnahmen"));
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.EINNAHMEN.getSheetName()));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }

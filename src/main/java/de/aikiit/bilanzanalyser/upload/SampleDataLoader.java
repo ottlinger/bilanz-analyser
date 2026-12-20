@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.upload;
 
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import lombok.extern.log4j.Log4j2;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
@@ -28,8 +29,8 @@ import java.nio.file.StandardCopyOption;
 public class SampleDataLoader implements CommandLineRunner {
 
     private static final String SAMPLE_FILE = "sample-data/example.ods";
-    private static final String SAMPLE_SPENDING = "Ausgaben";
-    private static final String SAMPLE_INCOME = "Einnahmen";
+    private static final String SAMPLE_SPENDING = Worksheet.AUSGABEN.getSheetName();
+    private static final String SAMPLE_INCOME = Worksheet.EINNAHMEN.getSheetName();
 
     private final UploadAnalysisService uploadAnalysisService;
 

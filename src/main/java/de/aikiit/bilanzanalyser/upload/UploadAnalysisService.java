@@ -1,6 +1,7 @@
 package de.aikiit.bilanzanalyser.upload;
 
 import de.aikiit.bilanzanalyser.entity.BilanzRow;
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
@@ -164,6 +165,7 @@ public class UploadAnalysisService {
         return getOrCreate(name, sourceRepository::findByName, n -> {
             SourceEntity e = new SourceEntity();
             e.setName(n); // no replaceIfEmpty here before, but now consistent
+            Worksheet.fromSheetName(n).ifPresent(ws -> e.setAnalysisType(ws.getAnalysisType()));
             return sourceRepository.save(e);
         });
     }
