@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UploadAnalysisService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.upload</a> &gt; <span class="el_source">UploadAnalysisService.java</span></div><h1>UploadAnalysisService.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.upload;
 
 import de.aikiit.bilanzanalyser.entity.BilanzRow;
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
@@ -26,7 +27,7 @@ import java.util.function.Function;
 
 
 @Service
-<span class="fc" id="L29">@Log4j2</span>
+<span class="fc" id="L30">@Log4j2</span>
 public class UploadAnalysisService {
     private final BilanzRowRepository bilanzRowRepository;
     private final ShopRepository shopRepository;
@@ -34,13 +35,13 @@ public class UploadAnalysisService {
     private final CategoryRepository categoryRepository;
     private final SourceRepository sourceRepository;
 
-<span class="fc" id="L37">    public UploadAnalysisService(final BilanzRowRepository bilanzRowRepository, final ShopRepository shopRepository, final PaymentRepository paymentRepository, final CategoryRepository categoryRepository, final SourceRepository sourceRepository) {</span>
-<span class="fc" id="L38">        this.bilanzRowRepository = bilanzRowRepository;</span>
-<span class="fc" id="L39">        this.shopRepository = shopRepository;</span>
-<span class="fc" id="L40">        this.paymentRepository = paymentRepository;</span>
-<span class="fc" id="L41">        this.categoryRepository = categoryRepository;</span>
-<span class="fc" id="L42">        this.sourceRepository = sourceRepository;</span>
-<span class="fc" id="L43">    }</span>
+<span class="fc" id="L38">    public UploadAnalysisService(final BilanzRowRepository bilanzRowRepository, final ShopRepository shopRepository, final PaymentRepository paymentRepository, final CategoryRepository categoryRepository, final SourceRepository sourceRepository) {</span>
+<span class="fc" id="L39">        this.bilanzRowRepository = bilanzRowRepository;</span>
+<span class="fc" id="L40">        this.shopRepository = shopRepository;</span>
+<span class="fc" id="L41">        this.paymentRepository = paymentRepository;</span>
+<span class="fc" id="L42">        this.categoryRepository = categoryRepository;</span>
+<span class="fc" id="L43">        this.sourceRepository = sourceRepository;</span>
+<span class="fc" id="L44">    }</span>
 
     /**
      * Parses and analyses a given file.
@@ -51,7 +52,7 @@ public class UploadAnalysisService {
      * @throws IOException in case of I/O problems.
      */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet) throws IOException {
-<span class="nc" id="L54">        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
+<span class="nc" id="L55">        return processFile(worksheetName, spreadsheet, BilanzOdsReader.DEFAULT_MAX_EMPTY_LINES);</span>
     }
 
     /**
@@ -64,8 +65,8 @@ public class UploadAnalysisService {
      * @throws IOException in case of I/O problems.
      */
     BilanzRowParserResult processFile(final String worksheetName, final Path spreadsheet, final int maxEmptyLines) throws IOException {
-<span class="nc" id="L67">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);</span>
-<span class="nc" id="L68">        return reader.extractData();</span>
+<span class="nc" id="L68">        BilanzOdsReader reader = new BilanzOdsReader(worksheetName, spreadsheet, maxEmptyLines);</span>
+<span class="nc" id="L69">        return reader.extractData();</span>
     }
 
     /**
@@ -76,25 +77,25 @@ public class UploadAnalysisService {
      */
     @Transactional
     public UploadStatistics flushDataIntoDatabase(final BilanzRowParserResult data) {
-<span class="fc" id="L79">        long start = System.nanoTime();</span>
-<span class="fc" id="L80">        log.info(&quot;Starting to flush data into database...&quot;);</span>
-<span class="fc" id="L81">        int savedCount = 0;</span>
+<span class="fc" id="L80">        long start = System.nanoTime();</span>
+<span class="fc" id="L81">        log.info(&quot;Starting to flush data into database...&quot;);</span>
+<span class="fc" id="L82">        int savedCount = 0;</span>
 
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
-<span class="fc" id="L84">            BilanzRowEntity entity = new BilanzRowEntity();</span>
-<span class="fc" id="L85">            entity.setDate(row.getDate());</span>
-<span class="fc" id="L86">            entity.setAmount(row.getAmount());</span>
-<span class="fc" id="L87">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
-<span class="fc" id="L88">            entity.setShop(getOrCreateShop(row.getShop()));</span>
-<span class="fc" id="L89">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
-<span class="fc" id="L90">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
-<span class="fc" id="L91">            entity.setSource(getOrCreateSource(row.getSource()));</span>
-<span class="fc" id="L92">            bilanzRowRepository.save(entity);</span>
-<span class="fc" id="L93">            savedCount++;</span>
-<span class="fc" id="L94">        }</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (BilanzRow row : data.rows()) {</span>
+<span class="fc" id="L85">            BilanzRowEntity entity = new BilanzRowEntity();</span>
+<span class="fc" id="L86">            entity.setDate(row.getDate());</span>
+<span class="fc" id="L87">            entity.setAmount(row.getAmount());</span>
+<span class="fc" id="L88">            entity.setDescription(replaceIfEmpty(row.getDescription()));</span>
+<span class="fc" id="L89">            entity.setShop(getOrCreateShop(row.getShop()));</span>
+<span class="fc" id="L90">            entity.setPayment(getOrCreatePayment(row.getPayment()));</span>
+<span class="fc" id="L91">            entity.setCategory(getOrCreateCategory(row.getCategory()));</span>
+<span class="fc" id="L92">            entity.setSource(getOrCreateSource(row.getSource()));</span>
+<span class="fc" id="L93">            bilanzRowRepository.save(entity);</span>
+<span class="fc" id="L94">            savedCount++;</span>
+<span class="fc" id="L95">        }</span>
 
-<span class="fc" id="L96">        log.info(&quot;Successfully flushed {} entries into database in {} ms.&quot;, data.rowCount(), (System.nanoTime() - start) / 1_000_000);</span>
-<span class="fc" id="L97">        return new UploadStatistics(savedCount, data.errorCount());</span>
+<span class="fc" id="L97">        log.info(&quot;Successfully flushed {} entries into database in {} ms.&quot;, data.rowCount(), (System.nanoTime() - start) / 1_000_000);</span>
+<span class="fc" id="L98">        return new UploadStatistics(savedCount, data.errorCount());</span>
     }
 
     /**
@@ -120,56 +121,57 @@ public class UploadAnalysisService {
      */
     @Transactional
     &lt;T&gt; T getOrCreate(final String rawName, final Function&lt;String, Optional&lt;T&gt;&gt; finder, final Function&lt;String, T&gt; creator) {
-<span class="fc" id="L123">        String name = replaceIfEmpty(rawName);</span>
+<span class="fc" id="L124">        String name = replaceIfEmpty(rawName);</span>
 
-<span class="fc" id="L125">        return finder.apply(name).orElseGet(() -&gt; {</span>
+<span class="fc" id="L126">        return finder.apply(name).orElseGet(() -&gt; {</span>
             try {
-<span class="fc" id="L127">                return creator.apply(name);</span>
-<span class="fc" id="L128">            } catch (DataIntegrityViolationException e) {</span>
+<span class="fc" id="L128">                return creator.apply(name);</span>
+<span class="fc" id="L129">            } catch (DataIntegrityViolationException e) {</span>
                 // someone else inserted it concurrently
-<span class="fc" id="L130">                return finder.apply(name).orElseThrow();</span>
+<span class="fc" id="L131">                return finder.apply(name).orElseThrow();</span>
             }
         });
     }
 
     @Transactional
     ShopEntity getOrCreateShop(final String name) {
-<span class="fc" id="L137">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L138">            ShopEntity e = new ShopEntity();</span>
-<span class="fc" id="L139">            e.setName(n);</span>
-<span class="fc" id="L140">            return shopRepository.save(e);</span>
+<span class="fc" id="L138">        return getOrCreate(name, shopRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L139">            ShopEntity e = new ShopEntity();</span>
+<span class="fc" id="L140">            e.setName(n);</span>
+<span class="fc" id="L141">            return shopRepository.save(e);</span>
         });
     }
 
     @Transactional
     PaymentEntity getOrCreatePayment(final String name) {
-<span class="fc" id="L146">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L147">            PaymentEntity e = new PaymentEntity();</span>
-<span class="fc" id="L148">            e.setName(n);</span>
-<span class="fc" id="L149">            return paymentRepository.save(e);</span>
+<span class="fc" id="L147">        return getOrCreate(name, paymentRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L148">            PaymentEntity e = new PaymentEntity();</span>
+<span class="fc" id="L149">            e.setName(n);</span>
+<span class="fc" id="L150">            return paymentRepository.save(e);</span>
         });
     }
 
     @Transactional
     CategoryEntity getOrCreateCategory(final String name) {
-<span class="fc" id="L155">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L156">            CategoryEntity e = new CategoryEntity();</span>
-<span class="fc" id="L157">            e.setName(n);</span>
-<span class="fc" id="L158">            return categoryRepository.save(e);</span>
+<span class="fc" id="L156">        return getOrCreate(name, categoryRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L157">            CategoryEntity e = new CategoryEntity();</span>
+<span class="fc" id="L158">            e.setName(n);</span>
+<span class="fc" id="L159">            return categoryRepository.save(e);</span>
         });
     }
 
     @Transactional
     SourceEntity getOrCreateSource(final String name) {
-<span class="fc" id="L164">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
-<span class="fc" id="L165">            SourceEntity e = new SourceEntity();</span>
-<span class="fc" id="L166">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
-<span class="fc" id="L167">            return sourceRepository.save(e);</span>
+<span class="fc" id="L165">        return getOrCreate(name, sourceRepository::findByName, n -&gt; {</span>
+<span class="fc" id="L166">            SourceEntity e = new SourceEntity();</span>
+<span class="fc" id="L167">            e.setName(n); // no replaceIfEmpty here before, but now consistent</span>
+<span class="pc" id="L168">            Worksheet.fromSheetName(n).ifPresent(ws -&gt; e.setAnalysisType(ws.getAnalysisType()));</span>
+<span class="fc" id="L169">            return sourceRepository.save(e);</span>
         });
     }
 
     String replaceIfEmpty(final String value) {
-<span class="fc bfc" id="L172" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">        return value == null || value.isBlank() ? &quot;&lt;empty&gt;&quot; : value.trim();</span>
     }
 
     /**
@@ -185,48 +187,48 @@ public class UploadAnalysisService {
                                                        final Path spreadsheet,
                                                        final int maxEmptyLines,
                                                        final UploadProgress progress) {
-<span class="fc" id="L188">        int totalRows = 0;</span>
-<span class="fc" id="L189">        int totalErrors = 0;</span>
-<span class="fc" id="L190">        int processedCount = 0;</span>
+<span class="fc" id="L190">        int totalRows = 0;</span>
+<span class="fc" id="L191">        int totalErrors = 0;</span>
+<span class="fc" id="L192">        int processedCount = 0;</span>
 
         try {
-<span class="fc bfc" id="L193" title="All 2 branches covered.">            for (int i = 0; i &lt; worksheets.size(); i++) {</span>
-<span class="fc" id="L194">                String worksheetName = worksheets.get(i);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            for (int i = 0; i &lt; worksheets.size(); i++) {</span>
+<span class="fc" id="L196">                String worksheetName = worksheets.get(i);</span>
                 try {
-<span class="fc" id="L196">                    progress.startWorksheet(worksheetName, i);</span>
-<span class="fc" id="L197">                    log.info(&quot;Processing worksheet {}/{}: {}&quot;, i + 1, worksheets.size(), worksheetName);</span>
+<span class="fc" id="L198">                    progress.startWorksheet(worksheetName, i);</span>
+<span class="fc" id="L199">                    log.info(&quot;Processing worksheet {}/{}: {}&quot;, i + 1, worksheets.size(), worksheetName);</span>
 
-<span class="fc" id="L199">                    BilanzRowParserResult result = processFile(worksheetName, spreadsheet, maxEmptyLines);</span>
-<span class="fc" id="L200">                    totalRows += result.rowCount();</span>
-<span class="fc" id="L201">                    totalErrors += result.errorCount();</span>
+<span class="fc" id="L201">                    BilanzRowParserResult result = processFile(worksheetName, spreadsheet, maxEmptyLines);</span>
+<span class="fc" id="L202">                    totalRows += result.rowCount();</span>
+<span class="fc" id="L203">                    totalErrors += result.errorCount();</span>
 
-<span class="fc" id="L203">                    UploadStatistics stats = flushDataIntoDatabase(result);</span>
-<span class="fc" id="L204">                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.getSavedCount(), result.errorCount());</span>
-<span class="fc" id="L205">                    processedCount++;</span>
-<span class="nc" id="L206">                } catch (IOException e) {</span>
-<span class="nc" id="L207">                    String error = String.format(&quot;Fehler beim Verarbeiten des Arbeitsblatts '%s': %s&quot;, worksheetName, e.getMessage());</span>
-<span class="nc" id="L208">                    log.error(error, e);</span>
-<span class="nc" id="L209">                    progress.failWorksheet(worksheetName, error);</span>
-<span class="nc bnc" id="L210" title="All 4 branches missed.">                    if (i == worksheets.size() - 1 &amp;&amp; processedCount == 0) {</span>
-<span class="nc" id="L211">                        progress.fail(error);</span>
-<span class="nc" id="L212">                        return BatchUploadResult.error(error);</span>
+<span class="fc" id="L205">                    UploadStatistics stats = flushDataIntoDatabase(result);</span>
+<span class="fc" id="L206">                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.getSavedCount(), result.errorCount());</span>
+<span class="fc" id="L207">                    processedCount++;</span>
+<span class="nc" id="L208">                } catch (IOException e) {</span>
+<span class="nc" id="L209">                    String error = String.format(&quot;Fehler beim Verarbeiten des Arbeitsblatts '%s': %s&quot;, worksheetName, e.getMessage());</span>
+<span class="nc" id="L210">                    log.error(error, e);</span>
+<span class="nc" id="L211">                    progress.failWorksheet(worksheetName, error);</span>
+<span class="nc bnc" id="L212" title="All 4 branches missed.">                    if (i == worksheets.size() - 1 &amp;&amp; processedCount == 0) {</span>
+<span class="nc" id="L213">                        progress.fail(error);</span>
+<span class="nc" id="L214">                        return BatchUploadResult.error(error);</span>
                     }
-<span class="fc" id="L214">                }</span>
+<span class="fc" id="L216">                }</span>
             }
 
-<span class="pc bpc" id="L217" title="3 of 4 branches missed.">            if (processedCount == 0 &amp;&amp; !worksheets.isEmpty()) {</span>
-<span class="nc" id="L218">                String error = &quot;Keines der Arbeitsblätter konnte verarbeitet werden.&quot;;</span>
-<span class="nc" id="L219">                progress.fail(error);</span>
-<span class="nc" id="L220">                return BatchUploadResult.error(error);</span>
+<span class="pc bpc" id="L219" title="3 of 4 branches missed.">            if (processedCount == 0 &amp;&amp; !worksheets.isEmpty()) {</span>
+<span class="nc" id="L220">                String error = &quot;Keines der Arbeitsblätter konnte verarbeitet werden.&quot;;</span>
+<span class="nc" id="L221">                progress.fail(error);</span>
+<span class="nc" id="L222">                return BatchUploadResult.error(error);</span>
             }
 
-<span class="fc" id="L223">            progress.finish();</span>
-<span class="fc" id="L224">            return BatchUploadResult.success(worksheets.size(), totalRows, totalErrors);</span>
-<span class="nc" id="L225">        } catch (Exception e) {</span>
-<span class="nc" id="L226">            String error = &quot;Batch-Upload fehlgeschlagen: &quot; + e.getMessage();</span>
-<span class="nc" id="L227">            log.error(error, e);</span>
-<span class="nc" id="L228">            progress.fail(error);</span>
-<span class="nc" id="L229">            return BatchUploadResult.partial(worksheets.size(), processedCount, totalRows, totalErrors, error);</span>
+<span class="fc" id="L225">            progress.finish();</span>
+<span class="fc" id="L226">            return BatchUploadResult.success(worksheets.size(), totalRows, totalErrors);</span>
+<span class="nc" id="L227">        } catch (Exception e) {</span>
+<span class="nc" id="L228">            String error = &quot;Batch-Upload fehlgeschlagen: &quot; + e.getMessage();</span>
+<span class="nc" id="L229">            log.error(error, e);</span>
+<span class="nc" id="L230">            progress.fail(error);</span>
+<span class="nc" id="L231">            return BatchUploadResult.partial(worksheets.size(), processedCount, totalRows, totalErrors, error);</span>
         }
     }
 }
