@@ -1,6 +1,6 @@
 package de.aikiit.bilanzanalyser.analyse;
 
-import de.aikiit.bilanzanalyser.entity.Worksheet;
+import de.aikiit.bilanzanalyser.entity.AnalysisType;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 import de.aikiit.bilanzanalyser.upload.SourceService;
@@ -32,7 +32,7 @@ public final class AnalyseController {
     public ModelAndView analyse() {
         ModelAndView mav = new ModelAndView("analyse");
         mav.addObject("sources", sourceService.getSources());
-        mav.addObject("months", analyseService.getAvailableMonthsBySource(Worksheet.AUSGABEN.getSheetName()));
+        mav.addObject("months", analyseService.getAvailableMonthsByAnalysisType(AnalysisType.EXPENSE));
         return mav;
     }
 
@@ -40,7 +40,7 @@ public final class AnalyseController {
     public ModelAndView analyseIncome() {
         ModelAndView mav = new ModelAndView("analyse-income");
         mav.addObject("sources", sourceService.getSources());
-        mav.addObject("months", analyseService.getAvailableMonthsBySource(Worksheet.EINNAHMEN.getSheetName()));
+        mav.addObject("months", analyseService.getAvailableMonthsByAnalysisType(AnalysisType.INCOME));
         return mav;
     }
 
@@ -61,12 +61,12 @@ public final class AnalyseController {
 
     @GetMapping("/api/analyse/yearly")
     public YearlyAnalysisData getYearlyAnalysis() {
-        return analyseService.getYearlyAnalysisBySource(Worksheet.AUSGABEN.getSheetName());
+        return analyseService.getYearlyAnalysisByAnalysisType(AnalysisType.EXPENSE);
     }
 
     @GetMapping("/api/analyse-income/yearly")
     public YearlyAnalysisData getYearlyAnalysisIncome() {
-        return analyseService.getYearlyAnalysisBySource(Worksheet.EINNAHMEN.getSheetName());
+        return analyseService.getYearlyAnalysisByAnalysisType(AnalysisType.INCOME);
     }
 
     @GetMapping("/api/analyse/categories")
@@ -90,7 +90,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.AUSGABEN.getSheetName()));
+            return ResponseEntity.ok(analyseService.getAmountsForMonthByAnalysisType(month.trim(), parsedDimension.get(), AnalysisType.EXPENSE));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -105,7 +105,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), Worksheet.EINNAHMEN.getSheetName()));
+            return ResponseEntity.ok(analyseService.getAmountsForMonthByAnalysisType(month.trim(), parsedDimension.get(), AnalysisType.INCOME));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -121,7 +121,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.AUSGABEN.getSheetName()));
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueByAnalysisType(month.trim(), parsedDimension.get(), value.trim(), AnalysisType.EXPENSE));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -137,7 +137,7 @@ public final class AnalyseController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.EINNAHMEN.getSheetName()));
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueByAnalysisType(month.trim(), parsedDimension.get(), value.trim(), AnalysisType.INCOME));
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }

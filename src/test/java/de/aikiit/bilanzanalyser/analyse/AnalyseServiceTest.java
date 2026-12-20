@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.analyse;
 
+import de.aikiit.bilanzanalyser.entity.AnalysisType;
 import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
@@ -31,13 +32,13 @@ class AnalyseServiceTest {
     private AnalyseService analyseService;
 
     @Test
-    void getAvailableMonthsFromSourceFormatsAsYearMonth() {
-        when(bilanzRowRepository.findDistinctYearAndMonthBySource("foo")).thenReturn(List.of(
+    void getAvailableMonthsByAnalysisTypeFormatsAsYearMonth() {
+        when(bilanzRowRepository.findDistinctYearAndMonthByAnalysisType(AnalysisType.EXPENSE)).thenReturn(List.of(
                 new Object[]{2025, 3},
                 new Object[]{2024, 12}
         ));
 
-        List<String> months = analyseService.getAvailableMonthsBySource("foo");
+        List<String> months = analyseService.getAvailableMonthsByAnalysisType(AnalysisType.EXPENSE);
 
         assertThat(months).containsExactly("2025-03", "2024-12");
     }

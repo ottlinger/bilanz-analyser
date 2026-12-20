@@ -53,7 +53,7 @@ class BilanzRowParserTest {
                 .date(LocalDate.parse("2025-10-02")) //
                 .amount(new BigDecimal("12000.34")) //
                 .description("Just a test row") //
-                .shop("ReWe").payment("EC").category("Lebensmittel").build());
+                .shop("ReWe").payment("EC").category("Lebensmittel").source(SPENDING).build());
     }
 
     @Test
@@ -68,7 +68,7 @@ class BilanzRowParserTest {
                     .date(BilanzRow.FALLBACK_DATE) //
                     .amount(new BigDecimal("12000.34")) //
                     .description("Just a test row") //
-                    .shop("ReWe").payment("EC").category("Lebensmittel").build());
+                    .shop("ReWe").payment("EC").category("Lebensmittel").source(SPENDING).build());
         }
     }
 

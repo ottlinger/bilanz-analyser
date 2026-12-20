@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.analyse;
 
+import de.aikiit.bilanzanalyser.entity.AnalysisType;
 import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
@@ -64,10 +65,12 @@ class AnalyseControllerITest {
 
         SourceEntity ausgaben = new SourceEntity();
         ausgaben.setName("Ausgaben");
+        ausgaben.setAnalysisType(AnalysisType.EXPENSE);
         ausgaben = sourceRepository.save(ausgaben);
 
         SourceEntity einnahmen = new SourceEntity();
         einnahmen.setName("Einnahmen");
+        einnahmen.setAnalysisType(AnalysisType.INCOME);
         einnahmen = sourceRepository.save(einnahmen);
 
         ShopEntity rewe = new ShopEntity();
@@ -346,5 +349,38 @@ class AnalyseControllerITest {
 
             assertThat(html).contains("id=\"yearlyChart\"");
         }
+    }
+
+    @Test
+    void ausgabenAnalyseIncludesAllExpenseSources() throws Exception {
+        SourceEntity hausNk = new SourceEntity();
+        hausNk.setName("HausNK");
+        hausNk.setAnalysisType(AnalysisType.EXPENSE);
+        hausNk = sourceRepository.save(hausNk);
+
+        CategoryEntity medien = categoryRepository.findByName("Medien").orElseThrow();
+
+        BilanzRowEntity nkEntry = new BilanzRowEntity();
+        nkEntry.setDate(LocalDate.of(2025, 3, 15));
+        nkEntry.setAmount(new BigDecimal("100.00"));
+        nkEntry.setDescription("Stromabschlag");
+        nkEntry.setCategory(medien);
+        nkEntry.setSource(hausNk);
+        bilanzRowRepository.save(nkEntry);
+
+        String response = mockMvc.perform(get("/api/analyse/summary").param("month", "2025-03").param("dimension", "CATEGORY"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> result = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).name()).isEqualTo("Medien");
+        assertThat(result.get(0).value()).isEqualByComparingTo("129.99");
+        assertThat(result.get(1).name()).isEqualTo("Lebensmittel");
+        assertThat(result.get(1).value()).isEqualByComparingTo("55.40");
     }
 }

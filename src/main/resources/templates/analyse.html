@@ -160,7 +160,7 @@
         return value;
     }
 
-    function getColorForName(name, index) {
+    function getColorForName(name) {
         // Vordefinierte Farbpalette mit Farben, die deutlich voneinander unterschieden sind
         const colors = [
             '#FF6B6B',  // Rot
@@ -184,11 +184,7 @@
             '#386641',  // Waldgrün
             '#6A4C93'   // Dunkles Lila
         ];
-        // Nutze Index für garantierte Eindeutigkeit, fallback auf Hash
-        if (index >= 0 && index < colors.length) {
-            return colors[index];
-        }
-        // Fallback für mehr als 20 Einträge
+        // Deterministischer Hash über den Namen, damit die Farben über alle Monate stabil bleiben
         let hash = 2166136261;
         for (let i = 0; i < name.length; i++) {
             hash ^= name.charCodeAt(i);
@@ -317,14 +313,14 @@
                 chart.resize();
 
                 const totalMonthSum = data.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
-                const chartData = data.map((item, index) => {
+                const chartData = data.map(item => {
                     const displayName = formatText(item.name);
                     return {
                         name: displayName,
                         rawName: item.name,
                         value: item.value,
                         itemStyle: {
-                            color: getColorForName(displayName, index)
+                            color: getColorForName(displayName)
                         }
                     };
                 });

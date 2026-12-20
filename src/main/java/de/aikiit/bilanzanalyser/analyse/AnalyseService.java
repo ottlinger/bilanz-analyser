@@ -1,5 +1,6 @@
 package de.aikiit.bilanzanalyser.analyse;
 
+import de.aikiit.bilanzanalyser.entity.AnalysisType;
 import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.BilanzRowRepository;
 import org.springframework.stereotype.Service;
@@ -24,8 +25,8 @@ public class AnalyseService {
         this.bilanzRowRepository = bilanzRowRepository;
     }
 
-    public List<String> getAvailableMonthsBySource(final String sourceName) {
-        return bilanzRowRepository.findDistinctYearAndMonthBySource(sourceName).stream()
+    public List<String> getAvailableMonthsByAnalysisType(final AnalysisType analysisType) {
+        return bilanzRowRepository.findDistinctYearAndMonthByAnalysisType(analysisType).stream()
                 .map(row -> YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())
                 .toList();
     }
@@ -44,8 +45,8 @@ public class AnalyseService {
         return buildYearlyAnalysisData(rows);
     }
 
-    public YearlyAnalysisData getYearlyAnalysisBySource(final String sourceName) {
-        List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategoryBySource(sourceName);
+    public YearlyAnalysisData getYearlyAnalysisByAnalysisType(final AnalysisType analysisType) {
+        List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndCategoryByAnalysisType(analysisType);
         return buildYearlyAnalysisData(rows);
     }
 
@@ -100,16 +101,16 @@ public class AnalyseService {
                 .toList();
     }
 
-    public List<CategoryAmount> getAmountsForMonthBySource(final String month, final AnalyseDimension dimension, final String sourceName) {
+    public List<CategoryAmount> getAmountsForMonthByAnalysisType(final String month, final AnalyseDimension dimension, final AnalysisType analysisType) {
         YearMonth yearMonth = YearMonth.parse(month);
         LocalDate startDate = yearMonth.atDay(1);
         LocalDate endDate = yearMonth.atEndOfMonth();
 
         List<Object[]> rows = switch (dimension) {
-            case CATEGORY -> bilanzRowRepository.sumAmountByCategoryBetweenBySource(startDate, endDate, sourceName);
-            case SHOP -> bilanzRowRepository.sumAmountByShopBetweenBySource(startDate, endDate, sourceName);
-            case PAYMENT -> bilanzRowRepository.sumAmountByPaymentBetweenBySource(startDate, endDate, sourceName);
-            case DESCRIPTION -> bilanzRowRepository.sumAmountByDescriptionBetweenBySource(startDate, endDate, sourceName);
+            case CATEGORY -> bilanzRowRepository.sumAmountByCategoryBetweenByAnalysisType(startDate, endDate, analysisType);
+            case SHOP -> bilanzRowRepository.sumAmountByShopBetweenByAnalysisType(startDate, endDate, analysisType);
+            case PAYMENT -> bilanzRowRepository.sumAmountByPaymentBetweenByAnalysisType(startDate, endDate, analysisType);
+            case DESCRIPTION -> bilanzRowRepository.sumAmountByDescriptionBetweenByAnalysisType(startDate, endDate, analysisType);
         };
 
         return rows.stream()
@@ -139,16 +140,16 @@ public class AnalyseService {
         return entitiesToCategoryEntries(entities);
     }
 
-    public List<CategoryEntry> getEntriesForMonthAndValueBySource(final String month, final AnalyseDimension dimension, final String value, final String sourceName) {
+    public List<CategoryEntry> getEntriesForMonthAndValueByAnalysisType(final String month, final AnalyseDimension dimension, final String value, final AnalysisType analysisType) {
         YearMonth yearMonth = YearMonth.parse(month);
         LocalDate startDate = yearMonth.atDay(1);
         LocalDate endDate = yearMonth.atEndOfMonth();
 
         List<BilanzRowEntity> entities = switch (dimension) {
-            case CATEGORY -> bilanzRowRepository.findByMonthAndCategoryBySource(startDate, endDate, sourceName, value);
-            case SHOP -> bilanzRowRepository.findByMonthAndShopBySource(startDate, endDate, sourceName, value);
-            case PAYMENT -> bilanzRowRepository.findByMonthAndPaymentBySource(startDate, endDate, sourceName, value);
-            case DESCRIPTION -> bilanzRowRepository.findByMonthAndDescriptionBySource(startDate, endDate, sourceName, value);
+            case CATEGORY -> bilanzRowRepository.findByMonthAndCategoryByAnalysisType(startDate, endDate, analysisType, value);
+            case SHOP -> bilanzRowRepository.findByMonthAndShopByAnalysisType(startDate, endDate, analysisType, value);
+            case PAYMENT -> bilanzRowRepository.findByMonthAndPaymentByAnalysisType(startDate, endDate, analysisType, value);
+            case DESCRIPTION -> bilanzRowRepository.findByMonthAndDescriptionByAnalysisType(startDate, endDate, analysisType, value);
         };
 
         return entitiesToCategoryEntries(entities);
