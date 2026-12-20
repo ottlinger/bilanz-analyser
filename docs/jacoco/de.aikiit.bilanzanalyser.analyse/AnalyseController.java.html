@@ -31,54 +31,82 @@ public final class AnalyseController {
     public ModelAndView analyse() {
 <span class="fc" id="L32">        ModelAndView mav = new ModelAndView(&quot;analyse&quot;);</span>
 <span class="fc" id="L33">        mav.addObject(&quot;sources&quot;, sourceService.getSources());</span>
-<span class="fc" id="L34">        mav.addObject(&quot;months&quot;, analyseService.getAvailableMonths());</span>
+<span class="fc" id="L34">        mav.addObject(&quot;months&quot;, analyseService.getAvailableMonthsBySource(&quot;Ausgaben&quot;));</span>
 <span class="fc" id="L35">        return mav;</span>
+    }
+
+    @GetMapping({&quot;/analyse-income&quot;, &quot;/analyse-income.html&quot;})
+    public ModelAndView analyseIncome() {
+<span class="nc" id="L40">        ModelAndView mav = new ModelAndView(&quot;analyse-income&quot;);</span>
+<span class="nc" id="L41">        mav.addObject(&quot;sources&quot;, sourceService.getSources());</span>
+<span class="nc" id="L42">        mav.addObject(&quot;months&quot;, analyseService.getAvailableMonthsBySource(&quot;Einnahmen&quot;));</span>
+<span class="nc" id="L43">        return mav;</span>
     }
 
     @GetMapping({&quot;/yearly-analyse&quot;, &quot;/yearly-analyse.html&quot;})
     public ModelAndView yearlyAnalyse() {
-<span class="fc" id="L40">        return new ModelAndView(&quot;yearly-analyse&quot;);</span>
+<span class="fc" id="L48">        return new ModelAndView(&quot;yearly-analyse&quot;);</span>
+    }
+
+    @GetMapping({&quot;/yearly-analyse-income&quot;, &quot;/yearly-analyse-income.html&quot;})
+    public ModelAndView yearlyAnalyseIncome() {
+<span class="nc" id="L53">        return new ModelAndView(&quot;yearly-analyse-income&quot;);</span>
     }
 
     @RequestMapping(&quot;/api/categories&quot;)
     public List&lt;CategoryEntity&gt; getCategories() {
-<span class="nc" id="L45">        return categoryRepository.findAll();</span>
-    }
-
-    @GetMapping(&quot;/api/analyse/months&quot;)
-    public List&lt;String&gt; getAvailableMonths() {
-<span class="fc" id="L50">        return analyseService.getAvailableMonths();</span>
+<span class="nc" id="L58">        return categoryRepository.findAll();</span>
     }
 
     @GetMapping(&quot;/api/analyse/yearly&quot;)
     public YearlyAnalysisData getYearlyAnalysis() {
-<span class="fc" id="L55">        return analyseService.getYearlyAnalysis();</span>
+<span class="fc" id="L63">        return analyseService.getYearlyAnalysisBySource(&quot;Ausgaben&quot;);</span>
+    }
+
+    @GetMapping(&quot;/api/analyse-income/yearly&quot;)
+    public YearlyAnalysisData getYearlyAnalysisIncome() {
+<span class="nc" id="L68">        return analyseService.getYearlyAnalysisBySource(&quot;Einnahmen&quot;);</span>
     }
 
     @GetMapping(&quot;/api/analyse/categories&quot;)
     public ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getCategoryAmountsByMonth(@RequestParam(&quot;month&quot;) final String month) {
-<span class="fc" id="L60">        return getSummaryByMonthAndDimension(month, AnalyseDimension.CATEGORY.name());</span>
+<span class="fc" id="L73">        return getSummaryByMonthAndDimension(month, AnalyseDimension.CATEGORY.name());</span>
     }
 
     @GetMapping(&quot;/api/analyse/entries&quot;)
     public ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getEntriesByMonthAndCategory(
             @RequestParam(&quot;month&quot;) final String month,
             @RequestParam(&quot;category&quot;) final String category) {
-<span class="fc" id="L67">        return getDetailsByMonthDimensionAndValue(month, AnalyseDimension.CATEGORY.name(), category);</span>
+<span class="fc" id="L80">        return getDetailsByMonthDimensionAndValue(month, AnalyseDimension.CATEGORY.name(), category);</span>
     }
 
     @GetMapping(&quot;/api/analyse/summary&quot;)
     public ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getSummaryByMonthAndDimension(
             @RequestParam(&quot;month&quot;) final String month,
             @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension) {
-<span class="fc" id="L74">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
-<span class="pc bpc" id="L75" title="1 of 6 branches missed.">        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {</span>
-<span class="fc" id="L76">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L87">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="pc bpc" id="L88" title="1 of 6 branches missed.">        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="fc" id="L89">            return ResponseEntity.badRequest().build();</span>
         }
         try {
-<span class="fc" id="L79">            return ResponseEntity.ok(analyseService.getAmountsForMonth(month.trim(), parsedDimension.get()));</span>
-<span class="fc" id="L80">        } catch (DateTimeParseException e) {</span>
-<span class="fc" id="L81">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L92">            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), &quot;Ausgaben&quot;));</span>
+<span class="fc" id="L93">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L94">            return ResponseEntity.badRequest().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/api/analyse-income/summary&quot;)
+    public ResponseEntity&lt;List&lt;CategoryAmount&gt;&gt; getSummaryIncomeByMonthAndDimension(
+            @RequestParam(&quot;month&quot;) final String month,
+            @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension) {
+<span class="fc" id="L102">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="pc bpc" id="L103" title="3 of 6 branches missed.">        if (month == null || month.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="nc" id="L104">            return ResponseEntity.badRequest().build();</span>
+        }
+        try {
+<span class="fc" id="L107">            return ResponseEntity.ok(analyseService.getAmountsForMonthBySource(month.trim(), parsedDimension.get(), &quot;Einnahmen&quot;));</span>
+<span class="nc" id="L108">        } catch (DateTimeParseException e) {</span>
+<span class="nc" id="L109">            return ResponseEntity.badRequest().build();</span>
         }
     }
 
@@ -87,14 +115,30 @@ public final class AnalyseController {
             @RequestParam(&quot;month&quot;) final String month,
             @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension,
             @RequestParam(&quot;value&quot;) final String value) {
-<span class="fc" id="L90">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
-<span class="pc bpc" id="L91" title="3 of 10 branches missed.">        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {</span>
-<span class="fc" id="L92">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L118">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="pc bpc" id="L119" title="3 of 10 branches missed.">        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="fc" id="L120">            return ResponseEntity.badRequest().build();</span>
         }
         try {
-<span class="fc" id="L95">            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValue(month.trim(), parsedDimension.get(), value.trim()));</span>
-<span class="fc" id="L96">        } catch (DateTimeParseException e) {</span>
-<span class="fc" id="L97">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L123">            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), &quot;Ausgaben&quot;));</span>
+<span class="fc" id="L124">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L125">            return ResponseEntity.badRequest().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/api/analyse-income/details&quot;)
+    public ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getDetailsIncomeByMonthDimensionAndValue(
+            @RequestParam(&quot;month&quot;) final String month,
+            @RequestParam(value = &quot;dimension&quot;, defaultValue = &quot;CATEGORY&quot;) final String dimension,
+            @RequestParam(&quot;value&quot;) final String value) {
+<span class="nc" id="L134">        var parsedDimension = AnalyseDimension.fromString(dimension);</span>
+<span class="nc bnc" id="L135" title="All 10 branches missed.">        if (month == null || month.isBlank() || value == null || value.isBlank() || parsedDimension.isEmpty()) {</span>
+<span class="nc" id="L136">            return ResponseEntity.badRequest().build();</span>
+        }
+        try {
+<span class="nc" id="L139">            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), &quot;Einnahmen&quot;));</span>
+<span class="nc" id="L140">        } catch (DateTimeParseException e) {</span>
+<span class="nc" id="L141">            return ResponseEntity.badRequest().build();</span>
         }
     }
 }

@@ -17,7 +17,7 @@ import java.util.Optional;
 <span class="fc" id="L17">@Log4j2</span>
 public final class BilanzRowParser {
 
-    public static Optional&lt;BilanzRow&gt; fromOdfTableRow(final OdfTableRow row) {
+    public static Optional&lt;BilanzRow&gt; fromOdfTableRow(final OdfTableRow row, final String sourceName) {
         try {
             // in order to handle LibreOffice-specific currency values we need to parse properly and handle mixture of '.' and ',' in numbers.
 <span class="fc" id="L23">            DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMANY);</span>
@@ -36,28 +36,47 @@ public final class BilanzRowParser {
                     // remove trailing spaces and currency symbol
 <span class="fc" id="L37">                    .amount(amount) //</span>
 <span class="fc" id="L38">                    .description(row.getCellByIndex(2).getStringValue()) //</span>
-<span class="fc" id="L39">                    .shop(row.getCellByIndex(3).getStringValue()) //</span>
-<span class="fc" id="L40">                    .payment(row.getCellByIndex(4).getStringValue()) //</span>
-<span class="fc" id="L41">                    .category(row.getCellByIndex(5).getStringValue());</span>
+<span class="fc" id="L39">                    .payment(row.getCellByIndex(4).getStringValue()) //</span>
+<span class="fc" id="L40">                    .source(sourceName);</span>
 
-            // map special values in date column to fallback date in entity
-<span class="fc" id="L44">            var sourceDate = row.getCellByIndex(0).getStringValue().trim();</span>
-<span class="fc bfc" id="L45" title="All 4 branches covered.">            if (!sourceDate.isBlank() &amp;&amp; !&quot;?&quot;.equals(sourceDate)) {</span>
-<span class="fc" id="L46">                bilanzRow.date(LocalDate.parse(sourceDate));</span>
+            // Different column mapping for income (Einnahmen) vs spending (Ausgaben)
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (&quot;Einnahmen&quot;.equals(sourceName)) {</span>
+                // For income: column 3 is category, column 4 is payment, no shop column
+<span class="fc" id="L45">                bilanzRow.category(row.getCellByIndex(3).getStringValue());</span>
+            } else {
+                // For spending: column 3 is shop, column 4 is payment, column 5 is category
+<span class="fc" id="L48">                bilanzRow.shop(row.getCellByIndex(3).getStringValue()) //</span>
+<span class="fc" id="L49">                        .category(row.getCellByIndex(5).getStringValue());</span>
             }
 
-<span class="fc" id="L49">            return Optional.of(bilanzRow.build());</span>
-<span class="fc" id="L50">        } catch (Exception e) {</span>
-<span class="fc" id="L51">            log.error(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
-<span class="fc" id="L52">            return Optional.empty();</span>
+            // map special values in date column to fallback date in entity
+<span class="fc" id="L53">            var sourceDate = row.getCellByIndex(0).getStringValue().trim();</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            if (!sourceDate.isBlank() &amp;&amp; !&quot;?&quot;.equals(sourceDate)) {</span>
+<span class="fc" id="L55">                bilanzRow.date(LocalDate.parse(sourceDate));</span>
+            }
+
+<span class="fc" id="L58">            return Optional.of(bilanzRow.build());</span>
+<span class="fc" id="L59">        } catch (Exception e) {</span>
+<span class="fc" id="L60">            log.error(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
+<span class="fc" id="L61">            return Optional.empty();</span>
         }
     }
 
     static String debugRowValues(final OdfTableRow row) {
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (row == null) {</span>
-<span class="fc" id="L58">            return &quot;null&quot;;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (row == null) {</span>
+<span class="fc" id="L67">            return &quot;null&quot;;</span>
         }
-<span class="fc" id="L60">        return &quot;[&quot; + row.getCellByIndex(0).getStringValue() + &quot;, &quot; + row.getCellByIndex(1).getStringValue() + &quot;, &quot; + row.getCellByIndex(2).getStringValue() + &quot;, &quot; + row.getCellByIndex(3).getStringValue() + &quot;, &quot; + row.getCellByIndex(4).getStringValue() + &quot;, &quot; + row.getCellByIndex(5).getStringValue() + &quot;]&quot;;</span>
+<span class="fc" id="L69">        StringBuilder sb = new StringBuilder(&quot;[&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int i = 0; i &lt; 6; i++) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (i &gt; 0) sb.append(&quot;, &quot;);</span>
+            try {
+<span class="fc" id="L73">                sb.append(row.getCellByIndex(i).getStringValue());</span>
+<span class="nc" id="L74">            } catch (Exception e) {</span>
+<span class="nc" id="L75">                sb.append(&quot;&lt;empty&gt;&quot;);</span>
+<span class="fc" id="L76">            }</span>
+        }
+<span class="fc" id="L78">        sb.append(&quot;]&quot;);</span>
+<span class="fc" id="L79">        return sb.toString();</span>
     }
 
     /**
@@ -67,10 +86,10 @@ public final class BilanzRowParser {
      * @return trimmed amount in order to be parseable as a numeric.
      */
     static String cleanUpAmount(final String amount) {
-<span class="fc bfc" id="L70" title="All 4 branches covered.">        if (amount != null &amp;&amp; !amount.isEmpty()) {</span>
-<span class="fc" id="L71">            return amount.replace(&quot;€&quot;, &quot;&quot;).trim();</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        if (amount != null &amp;&amp; !amount.isEmpty()) {</span>
+<span class="fc" id="L90">            return amount.replace(&quot;€&quot;, &quot;&quot;).trim();</span>
         }
-<span class="fc" id="L73">        return amount;</span>
+<span class="fc" id="L92">        return amount;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
