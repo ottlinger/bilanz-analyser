@@ -26,8 +26,8 @@ public class DataInitializer {
                 });
             }
 
-            // sources that can be used during upload
-            for (String source : List.of("Ausgaben", "Einnahmen", "HausNK")) {
+            // sources that can be used during upload as worksheet titles
+            for (String source : List.of("Ausgaben", "Einnahmen", "HausNK", "regelmäßige Ausgaben")) {
                 sourceRepository.findByName(source).orElseGet(() -> {
                     SourceEntity sourceEntity = new SourceEntity();
                     sourceEntity.setName(source);
