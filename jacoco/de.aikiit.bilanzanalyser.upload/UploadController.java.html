@@ -83,7 +83,7 @@ public final class UploadController {
                             worksheets, destination, effectiveMaxEmptyLines, progress);
 
 <span class="pc bpc" id="L85" title="2 of 4 branches missed.">                    if (result != null &amp;&amp; !result.isSuccessful()) {</span>
-<span class="nc" id="L86">                        log.error(&quot;Batch upload failed: {}&quot;, result.getErrorMessage());</span>
+<span class="nc" id="L86">                        log.error(&quot;Batch upload failed: {}&quot;, result.errorMessage());</span>
                     }
 <span class="nc" id="L88">                } catch (Exception e) {</span>
 <span class="nc" id="L89">                    log.error(&quot;Unexpected error during batch upload&quot;, e);</span>

@@ -203,7 +203,7 @@ public class UploadAnalysisService {
 <span class="fc" id="L203">                    totalErrors += result.errorCount();</span>
 
 <span class="fc" id="L205">                    UploadStatistics stats = flushDataIntoDatabase(result);</span>
-<span class="fc" id="L206">                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.getSavedCount(), result.errorCount());</span>
+<span class="fc" id="L206">                    progress.completeWorksheet(worksheetName, result.rowCount(), stats.savedCount(), result.errorCount());</span>
 <span class="fc" id="L207">                    processedCount++;</span>
 <span class="nc" id="L208">                } catch (IOException e) {</span>
 <span class="nc" id="L209">                    String error = String.format(&quot;Fehler beim Verarbeiten des Arbeitsblatts '%s': %s&quot;, worksheetName, e.getMessage());</span>
