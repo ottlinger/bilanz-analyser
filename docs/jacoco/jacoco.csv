@@ -23,7 +23,7 @@ ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseService,65,451,6,30,5,83,7,35
 ba-web-app,de.aikiit.bilanzanalyser.analyse,YearlyAnalysisData.CategorySeries,0,9,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseDimension,2,42,2,2,1,9,2,2,0,2
 ba-web-app,de.aikiit.bilanzanalyser.analyse,YearlyAnalysisData,0,9,0,0,0,1,0,1,0,1
-ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseController,82,149,17,15,16,28,17,13,5,9
+ba-web-app,de.aikiit.bilanzanalyser.analyse,AnalyseController,79,144,17,15,16,28,17,13,5,9
 ba-web-app,de.aikiit.bilanzanalyser.analyse,CategoryAmount,0,9,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.api,DataController,0,55,0,0,0,12,0,2,0,2
 ba-web-app,de.aikiit.bilanzanalyser.api,EntityType,2,102,2,6,1,18,2,7,0,5
