@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UploadProgress.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.upload</a> &gt; <span class="el_source">UploadProgress.java</span></div><h1>UploadProgress.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.upload;
 
+import lombok.Getter;
+import org.jspecify.annotations.NonNull;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -7,197 +10,180 @@ import java.util.Map;
 
 public final class UploadProgress {
 
-<span class="fc" id="L10">    public enum WorksheetStatus {</span>
-<span class="fc" id="L11">        PENDING,</span>
-<span class="fc" id="L12">        PROCESSING,</span>
-<span class="fc" id="L13">        COMPLETED,</span>
-<span class="fc" id="L14">        ERROR</span>
+<span class="fc" id="L13">    public enum WorksheetStatus {</span>
+<span class="fc" id="L14">        PENDING,</span>
+<span class="fc" id="L15">        PROCESSING,</span>
+<span class="fc" id="L16">        COMPLETED,</span>
+<span class="fc" id="L17">        ERROR</span>
     }
 
+    @Getter
     public static final class WorksheetProgress {
         private final String name;
-<span class="fc" id="L19">        private WorksheetStatus status = WorksheetStatus.PENDING;</span>
+<span class="fc" id="L23">        private WorksheetStatus status = WorksheetStatus.PENDING;</span>
         private int rows;
         private int savedEntries;
         private int errors;
-<span class="fc" id="L23">        private String errorMessage = &quot;&quot;;</span>
+<span class="fc" id="L27">        private String errorMessage = &quot;&quot;;</span>
 
-<span class="fc" id="L25">        public WorksheetProgress(final String name) {</span>
-<span class="fc" id="L26">            this.name = name;</span>
-<span class="fc" id="L27">        }</span>
+<span class="fc" id="L29">        public WorksheetProgress(final String name) {</span>
+<span class="fc" id="L30">            this.name = name;</span>
+<span class="fc" id="L31">        }</span>
 
-        public String getName() {
-<span class="nc" id="L30">            return name;</span>
-        }
-
-        public WorksheetStatus getStatus() {
-<span class="nc" id="L34">            return status;</span>
-        }
-
-        public int getRows() {
-<span class="fc" id="L38">            return rows;</span>
-        }
-
-        public int getSavedEntries() {
-<span class="fc" id="L42">            return savedEntries;</span>
-        }
-
-        public int getErrors() {
-<span class="fc" id="L46">            return errors;</span>
-        }
-
-        public String getErrorMessage() {
-<span class="nc" id="L50">            return errorMessage;</span>
-        }
     }
 
     private final String jobId;
-<span class="fc" id="L55">    private final List&lt;WorksheetProgress&gt; worksheets = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L56">    private final Map&lt;String, WorksheetProgress&gt; worksheetByName = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L57">    private boolean uploading = true;</span>
-<span class="fc" id="L58">    private boolean completed = false;</span>
-<span class="fc" id="L59">    private int currentWorksheetIndex = 0;</span>
-<span class="fc" id="L60">    private String currentWorksheet = &quot;&quot;;</span>
-<span class="fc" id="L61">    private String message = &quot;Vorbereitung...&quot;;</span>
-<span class="fc" id="L62">    private String errorMessage = &quot;&quot;;</span>
+<span class="fc" id="L36">    private final List&lt;WorksheetProgress&gt; worksheets = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L37">    private final Map&lt;String, WorksheetProgress&gt; worksheetByName = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L38">    private boolean uploading = true;</span>
+<span class="fc" id="L39">    private boolean completed = false;</span>
+<span class="fc" id="L40">    private int currentWorksheetIndex = 0;</span>
+<span class="fc" id="L41">    private String currentWorksheet = &quot;&quot;;</span>
+<span class="fc" id="L42">    private String message = &quot;Vorbereitung...&quot;;</span>
+<span class="fc" id="L43">    private String errorMessage = &quot;&quot;;</span>
 
-<span class="fc" id="L64">    public UploadProgress(final String jobId, final List&lt;String&gt; worksheetNames) {</span>
-<span class="fc" id="L65">        this.jobId = jobId;</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (String name : worksheetNames) {</span>
-<span class="fc" id="L67">            WorksheetProgress wp = new WorksheetProgress(name);</span>
-<span class="fc" id="L68">            this.worksheets.add(wp);</span>
-<span class="fc" id="L69">            this.worksheetByName.put(name, wp);</span>
-<span class="fc" id="L70">        }</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L45">    public UploadProgress(final String jobId, final List&lt;String&gt; worksheetNames) {</span>
+<span class="fc" id="L46">        this.jobId = jobId;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (String name : worksheetNames) {</span>
+<span class="fc" id="L48">            WorksheetProgress wp = new WorksheetProgress(name);</span>
+<span class="fc" id="L49">            this.worksheets.add(wp);</span>
+<span class="fc" id="L50">            this.worksheetByName.put(name, wp);</span>
+<span class="fc" id="L51">        }</span>
+<span class="fc" id="L52">    }</span>
 
     public synchronized void startWorksheet(final String worksheetName, final int index) {
-<span class="fc" id="L74">        this.currentWorksheet = worksheetName;</span>
-<span class="fc" id="L75">        this.currentWorksheetIndex = index + 1;</span>
-<span class="fc" id="L76">        this.message = &quot;Verarbeite Arbeitsblatt: &quot; + worksheetName;</span>
-<span class="fc" id="L77">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
-<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (wp != null) {</span>
-<span class="fc" id="L79">            wp.status = WorksheetStatus.PROCESSING;</span>
+<span class="fc" id="L55">        this.currentWorksheet = worksheetName;</span>
+<span class="fc" id="L56">        this.currentWorksheetIndex = index + 1;</span>
+<span class="fc" id="L57">        this.message = &quot;Verarbeite Arbeitsblatt: &quot; + worksheetName;</span>
+<span class="fc" id="L58">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (wp != null) {</span>
+<span class="fc" id="L60">            wp.status = WorksheetStatus.PROCESSING;</span>
         }
-<span class="fc" id="L81">    }</span>
+<span class="fc" id="L62">    }</span>
 
     public synchronized void completeWorksheet(final String worksheetName, final int rows, final int savedEntries, final int errors) {
-<span class="fc" id="L84">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
-<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (wp != null) {</span>
-<span class="fc" id="L86">            wp.status = WorksheetStatus.COMPLETED;</span>
-<span class="fc" id="L87">            wp.rows = rows;</span>
-<span class="fc" id="L88">            wp.savedEntries = savedEntries;</span>
-<span class="fc" id="L89">            wp.errors = errors;</span>
+<span class="fc" id="L65">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (wp != null) {</span>
+<span class="fc" id="L67">            wp.status = WorksheetStatus.COMPLETED;</span>
+<span class="fc" id="L68">            wp.rows = rows;</span>
+<span class="fc" id="L69">            wp.savedEntries = savedEntries;</span>
+<span class="fc" id="L70">            wp.errors = errors;</span>
         }
-<span class="fc" id="L91">    }</span>
+<span class="fc" id="L72">    }</span>
 
     public synchronized void failWorksheet(final String worksheetName, final String error) {
-<span class="nc" id="L94">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
-<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (wp != null) {</span>
-<span class="nc" id="L96">            wp.status = WorksheetStatus.ERROR;</span>
-<span class="nc bnc" id="L97" title="All 2 branches missed.">            wp.errorMessage = error != null ? error : &quot;Unbekannter Fehler&quot;;</span>
+<span class="nc" id="L75">        WorksheetProgress wp = worksheetByName.get(worksheetName);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (wp != null) {</span>
+<span class="nc" id="L77">            wp.status = WorksheetStatus.ERROR;</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">            wp.errorMessage = error != null ? error : &quot;Unbekannter Fehler&quot;;</span>
         }
-<span class="nc" id="L99">    }</span>
+<span class="nc" id="L80">    }</span>
 
     public synchronized void finish() {
-<span class="fc" id="L102">        this.uploading = false;</span>
-<span class="fc" id="L103">        this.completed = true;</span>
-<span class="fc" id="L104">        this.currentWorksheet = &quot;&quot;;</span>
-<span class="fc" id="L105">        this.message = String.format(&quot;Abgeschlossen: %d Arbeitsblätter verarbeitet (%d Zeilen, %d Fehler).&quot;,</span>
-<span class="fc" id="L106">                worksheets.size(), getTotalRows(), getTotalErrors());</span>
-<span class="fc" id="L107">    }</span>
+<span class="fc" id="L83">        this.uploading = false;</span>
+<span class="fc" id="L84">        this.completed = true;</span>
+<span class="fc" id="L85">        this.currentWorksheet = &quot;&quot;;</span>
+<span class="fc" id="L86">        this.message = String.format(&quot;Abgeschlossen: %d Arbeitsblätter verarbeitet (%d Zeilen, %d Fehler).&quot;,</span>
+<span class="fc" id="L87">                worksheets.size(), getTotalRows(), getTotalErrors());</span>
+<span class="fc" id="L88">    }</span>
 
     public synchronized void fail(final String error) {
-<span class="nc" id="L110">        this.uploading = false;</span>
-<span class="nc" id="L111">        this.completed = false;</span>
-<span class="nc bnc" id="L112" title="All 2 branches missed.">        this.errorMessage = error != null ? error : &quot;Unbekannter Fehler&quot;;</span>
-<span class="nc" id="L113">        this.message = this.errorMessage;</span>
-<span class="nc" id="L114">    }</span>
+<span class="nc" id="L91">        this.uploading = false;</span>
+<span class="nc" id="L92">        this.completed = false;</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        this.errorMessage = error != null ? error : &quot;Unbekannter Fehler&quot;;</span>
+<span class="nc" id="L94">        this.message = this.errorMessage;</span>
+<span class="nc" id="L95">    }</span>
 
     public synchronized String getJobId() {
-<span class="fc" id="L117">        return jobId;</span>
+<span class="fc" id="L98">        return jobId;</span>
     }
 
     public synchronized boolean isUploading() {
-<span class="fc" id="L121">        return uploading;</span>
+<span class="fc" id="L102">        return uploading;</span>
     }
 
     public synchronized boolean isCompleted() {
-<span class="fc" id="L125">        return completed;</span>
+<span class="fc" id="L106">        return completed;</span>
     }
 
     public synchronized int getCurrentWorksheetIndex() {
-<span class="nc" id="L129">        return currentWorksheetIndex;</span>
+<span class="nc" id="L110">        return currentWorksheetIndex;</span>
     }
 
     public synchronized int getTotalWorksheets() {
-<span class="nc" id="L133">        return worksheets.size();</span>
+<span class="nc" id="L114">        return worksheets.size();</span>
     }
 
     public synchronized String getCurrentWorksheet() {
-<span class="nc" id="L137">        return currentWorksheet;</span>
+<span class="nc" id="L118">        return currentWorksheet;</span>
     }
 
     public synchronized String getMessage() {
-<span class="nc" id="L141">        return message;</span>
+<span class="nc" id="L122">        return message;</span>
     }
 
     public synchronized String getErrorMessage() {
-<span class="nc" id="L145">        return errorMessage;</span>
+<span class="nc" id="L126">        return errorMessage;</span>
     }
 
     public synchronized int getTotalRows() {
-<span class="fc" id="L149">        return worksheets.stream().mapToInt(WorksheetProgress::getRows).sum();</span>
+<span class="fc" id="L130">        return worksheets.stream().mapToInt(WorksheetProgress::getRows).sum();</span>
     }
 
     public synchronized int getTotalSavedEntries() {
-<span class="fc" id="L153">        return worksheets.stream().mapToInt(WorksheetProgress::getSavedEntries).sum();</span>
+<span class="fc" id="L134">        return worksheets.stream().mapToInt(WorksheetProgress::getSavedEntries).sum();</span>
     }
 
     public synchronized int getTotalErrors() {
-<span class="fc" id="L157">        return worksheets.stream().mapToInt(WorksheetProgress::getErrors).sum();</span>
+<span class="fc" id="L138">        return worksheets.stream().mapToInt(WorksheetProgress::getErrors).sum();</span>
     }
 
     public synchronized int getProgress() {
-<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (worksheets.isEmpty()) {</span>
-<span class="nc" id="L162">            return 0;</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        if (worksheets.isEmpty()) {</span>
+<span class="nc" id="L143">            return 0;</span>
         }
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (completed) {</span>
-<span class="fc" id="L165">            return 100;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (completed) {</span>
+<span class="fc" id="L146">            return 100;</span>
         }
-<span class="fc" id="L167">        long doneCount = worksheets.stream()</span>
-<span class="pc bpc" id="L168" title="1 of 4 branches missed.">                .filter(w -&gt; w.status == WorksheetStatus.COMPLETED || w.status == WorksheetStatus.ERROR)</span>
-<span class="fc" id="L169">                .count();</span>
-<span class="fc" id="L170">        return (int) ((doneCount * 100) / worksheets.size());</span>
+<span class="fc" id="L148">        long doneCount = worksheets.stream()</span>
+<span class="pc bpc" id="L149" title="1 of 4 branches missed.">                .filter(w -&gt; w.status == WorksheetStatus.COMPLETED || w.status == WorksheetStatus.ERROR)</span>
+<span class="fc" id="L150">                .count();</span>
+<span class="fc" id="L151">        return (int) ((doneCount * 100) / worksheets.size());</span>
     }
 
     public synchronized Map&lt;String, Object&gt; toResponseMap() {
-<span class="fc" id="L174">        List&lt;Map&lt;String, Object&gt;&gt; worksheetList = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (WorksheetProgress wp : worksheets) {</span>
-<span class="fc" id="L176">            Map&lt;String, Object&gt; item = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L177">            item.put(&quot;name&quot;, wp.name);</span>
-<span class="fc" id="L178">            item.put(&quot;status&quot;, wp.status.name());</span>
-<span class="fc" id="L179">            item.put(&quot;rows&quot;, wp.rows);</span>
-<span class="fc" id="L180">            item.put(&quot;savedEntries&quot;, wp.savedEntries);</span>
-<span class="fc" id="L181">            item.put(&quot;errors&quot;, wp.errors);</span>
-<span class="fc" id="L182">            item.put(&quot;errorMessage&quot;, wp.errorMessage);</span>
-<span class="fc" id="L183">            worksheetList.add(item);</span>
-<span class="fc" id="L184">        }</span>
+<span class="fc" id="L155">        List&lt;Map&lt;String, Object&gt;&gt; worksheetList = createWorksheetList();</span>
 
-<span class="fc" id="L186">        Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L187">        map.put(&quot;jobId&quot;, jobId);</span>
-<span class="fc" id="L188">        map.put(&quot;uploading&quot;, uploading);</span>
-<span class="fc" id="L189">        map.put(&quot;completed&quot;, completed);</span>
-<span class="fc" id="L190">        map.put(&quot;currentWorksheet&quot;, currentWorksheet);</span>
-<span class="fc" id="L191">        map.put(&quot;currentIndex&quot;, currentWorksheetIndex);</span>
-<span class="fc" id="L192">        map.put(&quot;totalWorksheets&quot;, worksheets.size());</span>
-<span class="fc" id="L193">        map.put(&quot;progress&quot;, getProgress());</span>
-<span class="fc" id="L194">        map.put(&quot;message&quot;, message);</span>
-<span class="fc" id="L195">        map.put(&quot;errorMessage&quot;, errorMessage);</span>
-<span class="fc" id="L196">        map.put(&quot;processedRows&quot;, getTotalRows());</span>
-<span class="fc" id="L197">        map.put(&quot;savedEntries&quot;, getTotalSavedEntries());</span>
-<span class="fc" id="L198">        map.put(&quot;totalErrors&quot;, getTotalErrors());</span>
-<span class="fc" id="L199">        map.put(&quot;worksheets&quot;, worksheetList);</span>
-<span class="fc" id="L200">        return map;</span>
+<span class="fc" id="L157">        Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L158">        map.put(&quot;jobId&quot;, jobId);</span>
+<span class="fc" id="L159">        map.put(&quot;uploading&quot;, uploading);</span>
+<span class="fc" id="L160">        map.put(&quot;completed&quot;, completed);</span>
+<span class="fc" id="L161">        map.put(&quot;currentWorksheet&quot;, currentWorksheet);</span>
+<span class="fc" id="L162">        map.put(&quot;currentIndex&quot;, currentWorksheetIndex);</span>
+<span class="fc" id="L163">        map.put(&quot;totalWorksheets&quot;, worksheets.size());</span>
+<span class="fc" id="L164">        map.put(&quot;progress&quot;, getProgress());</span>
+<span class="fc" id="L165">        map.put(&quot;message&quot;, message);</span>
+<span class="fc" id="L166">        map.put(&quot;errorMessage&quot;, errorMessage);</span>
+<span class="fc" id="L167">        map.put(&quot;processedRows&quot;, getTotalRows());</span>
+<span class="fc" id="L168">        map.put(&quot;savedEntries&quot;, getTotalSavedEntries());</span>
+<span class="fc" id="L169">        map.put(&quot;totalErrors&quot;, getTotalErrors());</span>
+<span class="fc" id="L170">        map.put(&quot;worksheets&quot;, worksheetList);</span>
+<span class="fc" id="L171">        return map;</span>
+    }
+
+    private @NonNull List&lt;Map&lt;String, Object&gt;&gt; createWorksheetList() {
+<span class="fc" id="L175">        List&lt;Map&lt;String, Object&gt;&gt; worksheetList = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (WorksheetProgress wp : worksheets) {</span>
+<span class="fc" id="L177">            Map&lt;String, Object&gt; item = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L178">            item.put(&quot;name&quot;, wp.name);</span>
+<span class="fc" id="L179">            item.put(&quot;status&quot;, wp.status.name());</span>
+<span class="fc" id="L180">            item.put(&quot;rows&quot;, wp.rows);</span>
+<span class="fc" id="L181">            item.put(&quot;savedEntries&quot;, wp.savedEntries);</span>
+<span class="fc" id="L182">            item.put(&quot;errors&quot;, wp.errors);</span>
+<span class="fc" id="L183">            item.put(&quot;errorMessage&quot;, wp.errorMessage);</span>
+<span class="fc" id="L184">            worksheetList.add(item);</span>
+<span class="fc" id="L185">        }</span>
+<span class="fc" id="L186">        return worksheetList;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

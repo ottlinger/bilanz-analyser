@@ -104,8 +104,8 @@
 <a class="jxr_linenumber" name="L96" href="#L96">96</a>          UploadStatistics stats = service.flushDataIntoDatabase(result);
 <a class="jxr_linenumber" name="L97" href="#L97">97</a>  
 <a class="jxr_linenumber" name="L98" href="#L98">98</a>          verify(bilanzRowRepository).save(any(BilanzRowEntity.<strong class="jxr_keyword">class</strong>));
-<a class="jxr_linenumber" name="L99" href="#L99">99</a>          assertThat(stats.getSavedCount()).isEqualTo(1);
-<a class="jxr_linenumber" name="L100" href="#L100">100</a>         assertThat(stats.getErrorCount()).isEqualTo(0);
+<a class="jxr_linenumber" name="L99" href="#L99">99</a>          assertThat(stats.savedCount()).isEqualTo(1);
+<a class="jxr_linenumber" name="L100" href="#L100">100</a>         assertThat(stats.errorCount()).isEqualTo(0);
 <a class="jxr_linenumber" name="L101" href="#L101">101</a>     }
 <a class="jxr_linenumber" name="L102" href="#L102">102</a> 
 <a class="jxr_linenumber" name="L103" href="#L103">103</a>     @Test
@@ -121,9 +121,9 @@
 <a class="jxr_linenumber" name="L113" href="#L113">113</a>         BatchUploadResult batchResult = spyService.processMultipleWorksheets(worksheets, dummyPath, 25, progress);
 <a class="jxr_linenumber" name="L114" href="#L114">114</a> 
 <a class="jxr_linenumber" name="L115" href="#L115">115</a>         assertThat(batchResult.isSuccessful()).isTrue();
-<a class="jxr_linenumber" name="L116" href="#L116">116</a>         assertThat(batchResult.getTotalWorksheets()).isEqualTo(2);
-<a class="jxr_linenumber" name="L117" href="#L117">117</a>         assertThat(batchResult.getTotalRows()).isEqualTo(8);
-<a class="jxr_linenumber" name="L118" href="#L118">118</a>         assertThat(batchResult.getTotalErrors()).isEqualTo(1);
+<a class="jxr_linenumber" name="L116" href="#L116">116</a>         assertThat(batchResult.totalWorksheets()).isEqualTo(2);
+<a class="jxr_linenumber" name="L117" href="#L117">117</a>         assertThat(batchResult.totalRows()).isEqualTo(8);
+<a class="jxr_linenumber" name="L118" href="#L118">118</a>         assertThat(batchResult.totalErrors()).isEqualTo(1);
 <a class="jxr_linenumber" name="L119" href="#L119">119</a>         assertThat(progress.isCompleted()).isTrue();
 <a class="jxr_linenumber" name="L120" href="#L120">120</a>         assertThat(progress.isUploading()).isFalse();
 <a class="jxr_linenumber" name="L121" href="#L121">121</a>         assertThat(progress.getProgress()).isEqualTo(100);

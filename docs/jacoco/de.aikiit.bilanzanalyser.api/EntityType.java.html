@@ -1,42 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EntityType.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ba-web-app</a> &gt; <a href="index.source.html" class="el_package">de.aikiit.bilanzanalyser.api</a> &gt; <span class="el_source">EntityType.java</span></div><h1>EntityType.java</h1><pre class="source lang-java linenums">package de.aikiit.bilanzanalyser.api;
 
+import lombok.Getter;
+
 import java.util.Locale;
 import java.util.Optional;
 
-<span class="fc" id="L6">public enum EntityType {</span>
-<span class="fc" id="L7">    BILANZ_ROWS(&quot;bilanz-rows&quot;, &quot;Bilanz rows&quot;),</span>
-<span class="fc" id="L8">    CATEGORIES(&quot;categories&quot;, &quot;Categories&quot;),</span>
-<span class="fc" id="L9">    PAYMENT(&quot;payment&quot;, &quot;Payment&quot;),</span>
-<span class="fc" id="L10">    SHOP(&quot;shop&quot;, &quot;Shop&quot;),</span>
-<span class="fc" id="L11">    SOURCE(&quot;source&quot;, &quot;Source&quot;);</span>
+<span class="fc" id="L8">@Getter</span>
+public enum EntityType {
+<span class="fc" id="L10">    BILANZ_ROWS(&quot;bilanz-rows&quot;, &quot;Bilanz rows&quot;),</span>
+<span class="fc" id="L11">    CATEGORIES(&quot;categories&quot;, &quot;Categories&quot;),</span>
+<span class="fc" id="L12">    PAYMENT(&quot;payment&quot;, &quot;Payment&quot;),</span>
+<span class="fc" id="L13">    SHOP(&quot;shop&quot;, &quot;Shop&quot;),</span>
+<span class="fc" id="L14">    SOURCE(&quot;source&quot;, &quot;Source&quot;);</span>
 
     private final String key;
     private final String label;
 
-<span class="fc" id="L16">    EntityType(final String key, final String label) {</span>
-<span class="fc" id="L17">        this.key = key;</span>
-<span class="fc" id="L18">        this.label = label;</span>
-<span class="fc" id="L19">    }</span>
-
-    public String getKey() {
-<span class="fc" id="L22">        return key;</span>
-    }
-
-    public String getLabel() {
-<span class="fc" id="L26">        return label;</span>
-    }
+<span class="fc" id="L19">    EntityType(final String key, final String label) {</span>
+<span class="fc" id="L20">        this.key = key;</span>
+<span class="fc" id="L21">        this.label = label;</span>
+<span class="fc" id="L22">    }</span>
 
     public static Optional&lt;EntityType&gt; fromString(final String raw) {
-<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        if (raw == null || raw.isBlank()) {</span>
-<span class="nc" id="L31">            return Optional.empty();</span>
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">        if (raw == null || raw.isBlank()) {</span>
+<span class="nc" id="L26">            return Optional.empty();</span>
         }
-<span class="fc" id="L33">        String normalized = raw.trim().toLowerCase(Locale.ROOT).replace('_', '-').replace(' ', '-');</span>
-<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (EntityType type : values()) {</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (type.key.equals(normalized)) {</span>
-<span class="fc" id="L36">                return Optional.of(type);</span>
+<span class="fc" id="L28">        String normalized = raw.trim().toLowerCase(Locale.ROOT).replace('_', '-').replace(' ', '-');</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (EntityType type : values()) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (type.key.equals(normalized)) {</span>
+<span class="fc" id="L31">                return Optional.of(type);</span>
             }
         }
-<span class="fc" id="L39">        return Optional.empty();</span>
+<span class="fc" id="L34">        return Optional.empty();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
