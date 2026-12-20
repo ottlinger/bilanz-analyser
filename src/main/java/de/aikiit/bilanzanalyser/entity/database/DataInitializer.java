@@ -27,7 +27,7 @@ public class DataInitializer {
             }
 
             // sources that can be used during upload
-            for (String source : List.of("Ausgaben", "Einnahmen")) {
+            for (String source : List.of("Ausgaben", "Einnahmen", "HausNK")) {
                 sourceRepository.findByName(source).orElseGet(() -> {
                     SourceEntity sourceEntity = new SourceEntity();
                     sourceEntity.setName(source);

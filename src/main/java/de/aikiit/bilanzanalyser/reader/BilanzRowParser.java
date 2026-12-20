@@ -57,7 +57,7 @@ public final class BilanzRowParser {
 
             return Optional.of(bilanzRow.build());
         } catch (Exception e) {
-            log.error("Skipping row '{}' due to: {}", debugRowValues(row), e.getMessage());
+            log.debug("Skipping row '{}' due to: {}", debugRowValues(row), e.getMessage());
             return Optional.empty();
         }
     }

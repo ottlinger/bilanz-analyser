@@ -54,7 +54,7 @@ public final class BilanzOdsReader {
             }
 
             // ODS default is 1048576 albeit it's only empty rows
-            log.info("Given table '{}' has {} rows", this.tableName, table.getRowCount());
+            log.debug("Given table '{}' has {} rows", this.tableName, table.getRowCount());
 
             List<BilanzRow> rows = new ArrayList<>();
             AtomicInteger counter = new AtomicInteger(0);
@@ -65,7 +65,7 @@ public final class BilanzOdsReader {
                 OdfTableRow row = table.getRowByIndex(rowCount);
 
                 if (counter.get() >= this.maxEmptyLines) {
-                    log.info("STOPPING due to too many empty lines ({}) after having read {} non-empty rows.", this.maxEmptyLines, readRows.get());
+                    log.info("STOPPING due to too many empty lines ({}) after having read {} non-empty rows in '{}'.", this.maxEmptyLines, readRows.get(), this.tableName);
                     break;
                 }
 
@@ -88,7 +88,7 @@ public final class BilanzOdsReader {
                 }
             }
 
-            log.info("Extracted {} rows successfully, while skipping {} not well formatted rows.", rows.size(), rowsWithParsingErrors.get());
+            log.info("Extracted {} rows from {} successfully, while skipping {} not well formatted rows.", rows.size(), this.tableName, rowsWithParsingErrors.get());
             return result.withRows(rows);
         } catch (Exception e) {
             throw new IOException(e);
