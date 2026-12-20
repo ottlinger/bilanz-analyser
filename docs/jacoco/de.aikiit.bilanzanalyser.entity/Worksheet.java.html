@@ -6,38 +6,57 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Known ODS worksheets supported by the application together with their {@link AnalysisType}.
+ * Known ODS worksheets supported by the application together with their {@link AnalysisType} and {@link ColumnLayout}.
  */
 <span class="fc" id="L11">@Getter</span>
 public enum Worksheet {
-<span class="fc" id="L13">    AUSGABEN(&quot;Ausgaben&quot;, AnalysisType.EXPENSE),</span>
-<span class="fc" id="L14">    EINNAHMEN(&quot;Einnahmen&quot;, AnalysisType.INCOME),</span>
-<span class="fc" id="L15">    HAUS_NK(&quot;HausNK&quot;, AnalysisType.EXPENSE),</span>
-<span class="fc" id="L16">    REGELMAESSIGE_AUSGABEN(&quot;regelmäßige Ausgaben&quot;, AnalysisType.EXPENSE);</span>
+<span class="fc" id="L13">    AUSGABEN(&quot;Ausgaben&quot;, AnalysisType.EXPENSE, ColumnLayout.SHOP_PAYMENT_CATEGORY),</span>
+<span class="fc" id="L14">    EINNAHMEN(&quot;Einnahmen&quot;, AnalysisType.INCOME, ColumnLayout.CATEGORY_PAYMENT),</span>
+<span class="fc" id="L15">    HAUS_NK(&quot;HausNK&quot;, AnalysisType.EXPENSE, ColumnLayout.CATEGORY_PAYMENT),</span>
+<span class="fc" id="L16">    REGELMAESSIGE_AUSGABEN(&quot;regelmäßige Ausgaben&quot;, AnalysisType.EXPENSE, ColumnLayout.SHOP_PAYMENT_CATEGORY);</span>
+
+    /**
+     * Defines how columns 3..5 are mapped after Date (0), Amount (1), Description (2).
+     */
+<span class="fc" id="L21">    @Getter</span>
+    public enum ColumnLayout {
+        /** Column 3: Shop, Column 4: Payment, Column 5: Category (6 columns) */
+<span class="fc" id="L24">        SHOP_PAYMENT_CATEGORY(6),</span>
+        /** Column 3: Category, Column 4: Payment (5 columns, no shop column) */
+<span class="fc" id="L26">        CATEGORY_PAYMENT(5);</span>
+
+        private final int columnCount;
+
+<span class="fc" id="L30">        ColumnLayout(final int columnCount) {</span>
+<span class="fc" id="L31">            this.columnCount = columnCount;</span>
+<span class="fc" id="L32">        }</span>
+    }
 
     private final String sheetName;
     private final AnalysisType analysisType;
+    private final ColumnLayout columnLayout;
 
-<span class="fc" id="L21">    Worksheet(final String sheetName, final AnalysisType analysisType) {</span>
-<span class="fc" id="L22">        this.sheetName = sheetName;</span>
-<span class="fc" id="L23">        this.analysisType = analysisType;</span>
-<span class="fc" id="L24">    }</span>
+<span class="fc" id="L39">    Worksheet(final String sheetName, final AnalysisType analysisType, final ColumnLayout columnLayout) {</span>
+<span class="fc" id="L40">        this.sheetName = sheetName;</span>
+<span class="fc" id="L41">        this.analysisType = analysisType;</span>
+<span class="fc" id="L42">        this.columnLayout = columnLayout;</span>
+<span class="fc" id="L43">    }</span>
 
     public boolean isIncome() {
-<span class="fc bfc" id="L27" title="All 2 branches covered.">        return analysisType == AnalysisType.INCOME;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        return analysisType == AnalysisType.INCOME;</span>
     }
 
     public boolean isExpense() {
-<span class="fc bfc" id="L31" title="All 2 branches covered.">        return analysisType == AnalysisType.EXPENSE;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        return analysisType == AnalysisType.EXPENSE;</span>
     }
 
     public static Optional&lt;Worksheet&gt; fromSheetName(final String sheetName) {
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (sheetName == null) {</span>
-<span class="fc" id="L36">            return Optional.empty();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (sheetName == null) {</span>
+<span class="fc" id="L55">            return Optional.empty();</span>
         }
-<span class="fc" id="L38">        return Arrays.stream(values())</span>
-<span class="fc" id="L39">                .filter(w -&gt; w.sheetName.equals(sheetName))</span>
-<span class="fc" id="L40">                .findFirst();</span>
+<span class="fc" id="L57">        return Arrays.stream(values())</span>
+<span class="fc" id="L58">                .filter(w -&gt; w.sheetName.equals(sheetName))</span>
+<span class="fc" id="L59">                .findFirst();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
