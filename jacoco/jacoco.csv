@@ -1,7 +1,7 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
 ba-web-app,de.aikiit.bilanzanalyser.entity,BilanzRow,0,6,0,0,0,1,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser,WebAppApplication,5,3,0,0,2,1,1,1,1,1
-ba-web-app,de.aikiit.bilanzanalyser.entity.database,DataInitializer,0,77,0,4,0,15,0,7,0,5
+ba-web-app,de.aikiit.bilanzanalyser.entity.database,DataInitializer,0,78,0,4,0,15,0,7,0,5
 ba-web-app,de.aikiit.bilanzanalyser.upload,UploadStatistics,0,9,0,0,0,4,0,1,0,1
 ba-web-app,de.aikiit.bilanzanalyser.upload,UploadAnalysisService,84,322,7,9,18,64,6,19,2,15
 ba-web-app,de.aikiit.bilanzanalyser.upload,SourceService,0,10,0,0,0,4,0,2,0,2
