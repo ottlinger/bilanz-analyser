@@ -98,20 +98,6 @@ class BilanzRowParserTest {
     }
 
     @Test
-    void fromOdfTableRowWithTooFewColumnsIsSkipped() throws Exception {
-        try (OdfDocument document = OdfSpreadsheetDocument.newSpreadsheetDocument()) {
-            OdfTable table = OdfTable.newTable(document, 2, 4);
-            OdfTableRow row = table.getRowByIndex(0);
-            row.getCellByIndex(0).setStringValue("2026-01-07");
-            row.getCellByIndex(1).setStringValue("126,29 €");
-            row.getCellByIndex(2).setStringValue("VEMA Konzept Basler");
-            row.getCellByIndex(3).setStringValue("Haftpflichtversicherung");
-
-            assertThat(fromOdfTableRow(row, Worksheet.HAUS_NK.getSheetName())).isEmpty();
-        }
-    }
-
-    @Test
     void cleanUpAmountParsing() {
         assertThat(cleanUpAmount(null)).isNull();
         assertThat(cleanUpAmount("")).isEqualTo("");

@@ -29,8 +29,6 @@ import java.nio.file.StandardCopyOption;
 public class SampleDataLoader implements CommandLineRunner {
 
     private static final String SAMPLE_FILE = "sample-data/example.ods";
-    private static final String SAMPLE_SPENDING = Worksheet.AUSGABEN.getSheetName();
-    private static final String SAMPLE_INCOME = Worksheet.EINNAHMEN.getSheetName();
 
     private final UploadAnalysisService uploadAnalysisService;
 
@@ -45,13 +43,11 @@ public class SampleDataLoader implements CommandLineRunner {
             try (InputStream in = new ClassPathResource(SAMPLE_FILE).getInputStream()) {
                 Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
 
-                var result = uploadAnalysisService.processFile(SAMPLE_SPENDING, tempFile);
-                uploadAnalysisService.flushDataIntoDatabase(result);
-                log.info("Loading {} spending sample rows from {}", result.rowCount(), SAMPLE_FILE);
-
-                var resultIncome = uploadAnalysisService.processFile(SAMPLE_INCOME, tempFile);
-                uploadAnalysisService.flushDataIntoDatabase(resultIncome);
-                log.info("Loading {} income sample rows from {}", resultIncome.rowCount(), SAMPLE_FILE);
+                for(Worksheet w : Worksheet.values()) {
+                    var result = uploadAnalysisService.processFile(w.getSheetName(), tempFile);
+                    uploadAnalysisService.flushDataIntoDatabase(result);
+                    log.info("Loaded {} rows from worksheet '{}'.", result.rowCount(), w.getSheetName());
+                }
 
                 log.info("Sample data loading in DEV-mode finished successfully.");
             } finally {

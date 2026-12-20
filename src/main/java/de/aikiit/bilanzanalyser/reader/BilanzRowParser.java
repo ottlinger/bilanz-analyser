@@ -24,12 +24,6 @@ public final class BilanzRowParser {
                     .map(Worksheet::getColumnLayout)
                     .orElse(Worksheet.ColumnLayout.SHOP_PAYMENT_CATEGORY);
 
-            if (row.getCellCount() < layout.getColumnCount()) {
-                log.debug("Skipping row '{}' with {} cells, expected at least {} for layout {}.",
-                        debugRowValues(row), row.getCellCount(), layout.getColumnCount(), layout);
-                return Optional.empty();
-            }
-
             // in order to handle LibreOffice-specific currency values we need to parse properly and handle mixture of '.' and ',' in numbers.
             DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMANY);
             DecimalFormat format = new DecimalFormat();
