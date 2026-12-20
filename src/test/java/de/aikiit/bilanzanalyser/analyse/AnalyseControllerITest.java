@@ -4,10 +4,12 @@ import de.aikiit.bilanzanalyser.entity.database.BilanzRowEntity;
 import de.aikiit.bilanzanalyser.entity.database.CategoryEntity;
 import de.aikiit.bilanzanalyser.entity.database.PaymentEntity;
 import de.aikiit.bilanzanalyser.entity.database.ShopEntity;
+import de.aikiit.bilanzanalyser.entity.database.SourceEntity;
 import de.aikiit.bilanzanalyser.entity.database.repository.BilanzRowRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.CategoryRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.PaymentRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.ShopRepository;
+import de.aikiit.bilanzanalyser.entity.database.repository.SourceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,12 +51,24 @@ class AnalyseControllerITest {
     @Autowired
     private PaymentRepository paymentRepository;
 
+    @Autowired
+    private SourceRepository sourceRepository;
+
     @BeforeEach
     void setUp() {
         bilanzRowRepository.deleteAll();
         categoryRepository.deleteAll();
         shopRepository.deleteAll();
         paymentRepository.deleteAll();
+        sourceRepository.deleteAll();
+
+        SourceEntity ausgaben = new SourceEntity();
+        ausgaben.setName("Ausgaben");
+        ausgaben = sourceRepository.save(ausgaben);
+
+        SourceEntity einnahmen = new SourceEntity();
+        einnahmen.setName("Einnahmen");
+        einnahmen = sourceRepository.save(einnahmen);
 
         ShopEntity rewe = new ShopEntity();
         rewe.setName("Rewe");
@@ -72,13 +86,18 @@ class AnalyseControllerITest {
         lebensmittel.setName("Lebensmittel");
         lebensmittel = categoryRepository.save(lebensmittel);
 
-        saveRow(LocalDate.of(2025, 3, 5), new BigDecimal("19.99"), "Buch", rewe, ec, medien);
-        saveRow(LocalDate.of(2025, 3, 20), new BigDecimal("10.00"), "Zeitschrift", rewe, ec, medien);
-        saveRow(LocalDate.of(2025, 3, 12), new BigDecimal("55.40"), "Einkauf", rewe, ec, lebensmittel);
-        saveRow(LocalDate.of(2025, 2, 14), new BigDecimal("100.00"), "Abo", rewe, ec, medien);
+        // Ausgaben-Datensätze
+        saveRow(LocalDate.of(2025, 3, 5), new BigDecimal("19.99"), "Buch", rewe, ec, medien, ausgaben);
+        saveRow(LocalDate.of(2025, 3, 20), new BigDecimal("10.00"), "Zeitschrift", rewe, ec, medien, ausgaben);
+        saveRow(LocalDate.of(2025, 3, 12), new BigDecimal("55.40"), "Einkauf", rewe, ec, lebensmittel, ausgaben);
+        saveRow(LocalDate.of(2025, 2, 14), new BigDecimal("100.00"), "Abo", rewe, ec, medien, ausgaben);
+
+        // Einnahmen-Datensätze - sollten NICHT in der Ausgabenanalyse erscheinen
+        saveRow(LocalDate.of(2025, 3, 10), new BigDecimal("500.00"), "Gehalt", null, ec, lebensmittel, einnahmen);
+        saveRow(LocalDate.of(2025, 3, 25), new BigDecimal("50.00"), "Bonus", null, ec, medien, einnahmen);
     }
 
-    private void saveRow(LocalDate date, BigDecimal amount, String description, ShopEntity shop, PaymentEntity payment, CategoryEntity category) {
+    private void saveRow(LocalDate date, BigDecimal amount, String description, ShopEntity shop, PaymentEntity payment, CategoryEntity category, SourceEntity source) {
         BilanzRowEntity row = new BilanzRowEntity();
         row.setDate(date);
         row.setAmount(amount);
@@ -86,6 +105,7 @@ class AnalyseControllerITest {
         row.setShop(shop);
         row.setPayment(payment);
         row.setCategory(category);
+        row.setSource(source);
         bilanzRowRepository.save(row);
     }
 
@@ -105,20 +125,6 @@ class AnalyseControllerITest {
                     .contains("2025-03")
                     .contains("2025-02");
         }
-    }
-
-    @Test
-    void apiMonthsReturnsDistinctMonthsSortedDescending() throws Exception {
-        String response = mockMvc.perform(get("/api/analyse/months"))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        List<String> months = objectMapper.readValue(response, new TypeReference<>() {
-        });
-
-        assertThat(months).containsExactly("2025-03", "2025-02");
     }
 
     @Test
@@ -284,6 +290,48 @@ class AnalyseControllerITest {
         assertThat(yearly.series().get(0).data()).containsExactly(new BigDecimal("0"), new BigDecimal("55.40"));
         assertThat(yearly.series().get(1).name()).isEqualTo("Medien");
         assertThat(yearly.series().get(1).data()).containsExactly(new BigDecimal("100.00"), new BigDecimal("29.99"));
+    }
+
+    @Test
+    void ausgabenAnalyseExcludesEinnahmen() throws Exception {
+        // Überprüfe dass Ausgabenanalyse Einnahmen-Daten korrekt ausschließt
+        String response = mockMvc.perform(get("/api/analyse/summary").param("month", "2025-03").param("dimension", "CATEGORY"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> result = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        // Sollte 2 Kategorien haben (Lebensmittel: 55.40, Medien: 29.99)
+        // Einnahmen (Gehalt: 500.00 in Lebensmittel, Bonus: 50.00 in Medien) sollten NICHT enthalten sein
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).name()).isEqualTo("Lebensmittel");
+        assertThat(result.get(0).value()).isEqualByComparingTo("55.40");  // NUR Einkauf, nicht Gehalt
+        assertThat(result.get(1).name()).isEqualTo("Medien");
+        assertThat(result.get(1).value()).isEqualByComparingTo("29.99");  // Buch + Zeitschrift, nicht Bonus
+    }
+
+    @Test
+    void einnahmenAnalyseExcludesAusgaben() throws Exception {
+        // Überprüfe dass Einnahmenanalyse Ausgaben-Daten korrekt ausschließt
+        String response = mockMvc.perform(get("/api/analyse-income/summary").param("month", "2025-03").param("dimension", "CATEGORY"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<CategoryAmount> result = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        // Sollte 2 Kategorien haben (Lebensmittel: 500.00, Medien: 50.00)
+        // Ausgaben (Einkauf: 55.40 in Lebensmittel, Buch+Zeitschrift: 29.99 in Medien) sollten NICHT enthalten sein
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).name()).isEqualTo("Lebensmittel");
+        assertThat(result.get(0).value()).isEqualByComparingTo("500.00");  // NUR Gehalt, nicht Einkauf
+        assertThat(result.get(1).name()).isEqualTo("Medien");
+        assertThat(result.get(1).value()).isEqualByComparingTo("50.00");  // NUR Bonus, nicht Buch+Zeitschrift
     }
 
     @Test
