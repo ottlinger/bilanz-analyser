@@ -5,34 +5,36 @@ import de.aikiit.bilanzanalyser.entity.database.repository.SourceRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import java.util.List;
 
 @Configuration // must not be final
-<span class="fc" id="L12">public class DataInitializer {</span>
+<span class="fc" id="L13">public class DataInitializer {</span>
 
     @Bean
+    @Order(0)
     CommandLineRunner initData(final PaymentRepository paymentRepository, final SourceRepository sourceRepository) {
-<span class="fc" id="L16">        return args -&gt; {</span>
+<span class="fc" id="L18">        return args -&gt; {</span>
 
             // payment categories
-<span class="fc bfc" id="L19" title="All 2 branches covered.">            for (String category : List.of(&quot;KK&quot;, &quot;Bar&quot;, &quot;EC&quot;, &quot;Überwiesen&quot;)) {</span>
-<span class="fc" id="L20">                paymentRepository.findByName(category).orElseGet(() -&gt; {</span>
-<span class="fc" id="L21">                    PaymentEntity payment = new PaymentEntity();</span>
-<span class="fc" id="L22">                    payment.setName(category);</span>
-<span class="fc" id="L23">                    return paymentRepository.save(payment);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            for (String category : List.of(&quot;KK&quot;, &quot;Bar&quot;, &quot;EC&quot;, &quot;Überwiesen&quot;)) {</span>
+<span class="fc" id="L22">                paymentRepository.findByName(category).orElseGet(() -&gt; {</span>
+<span class="fc" id="L23">                    PaymentEntity payment = new PaymentEntity();</span>
+<span class="fc" id="L24">                    payment.setName(category);</span>
+<span class="fc" id="L25">                    return paymentRepository.save(payment);</span>
                 });
-<span class="fc" id="L25">            }</span>
+<span class="fc" id="L27">            }</span>
 
             // sources that can be used during upload
-<span class="fc bfc" id="L28" title="All 2 branches covered.">            for (String source : List.of(&quot;Ausgaben&quot;, &quot;Einnahmen&quot;)) {</span>
-<span class="fc" id="L29">                sourceRepository.findByName(source).orElseGet(() -&gt; {</span>
-<span class="fc" id="L30">                    SourceEntity sourceEntity = new SourceEntity();</span>
-<span class="fc" id="L31">                    sourceEntity.setName(source);</span>
-<span class="fc" id="L32">                    return sourceRepository.save(sourceEntity);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (String source : List.of(&quot;Ausgaben&quot;, &quot;Einnahmen&quot;)) {</span>
+<span class="fc" id="L31">                sourceRepository.findByName(source).orElseGet(() -&gt; {</span>
+<span class="fc" id="L32">                    SourceEntity sourceEntity = new SourceEntity();</span>
+<span class="fc" id="L33">                    sourceEntity.setName(source);</span>
+<span class="fc" id="L34">                    return sourceRepository.save(sourceEntity);</span>
                 });
-<span class="fc" id="L34">            }</span>
-<span class="fc" id="L35">        };</span>
+<span class="fc" id="L36">            }</span>
+<span class="fc" id="L37">        };</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

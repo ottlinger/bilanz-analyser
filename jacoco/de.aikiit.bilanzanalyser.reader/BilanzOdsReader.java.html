@@ -78,7 +78,7 @@ public final class BilanzOdsReader {
 <span class="fc" id="L78">                    readRows.incrementAndGet();</span>
 <span class="fc" id="L79">                    result = result.withRow();</span>
 
-<span class="fc" id="L81">                    Optional&lt;BilanzRow&gt; br = fromOdfTableRow(row);</span>
+<span class="fc" id="L81">                    Optional&lt;BilanzRow&gt; br = fromOdfTableRow(row, this.tableName);</span>
 <span class="fc bfc" id="L82" title="All 2 branches covered.">                    if (br.isPresent()) {</span>
 <span class="fc" id="L83">                        rows.add(br.get());</span>
                     } else {
