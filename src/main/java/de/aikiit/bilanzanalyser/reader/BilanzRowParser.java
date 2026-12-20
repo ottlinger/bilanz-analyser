@@ -20,6 +20,16 @@ public final class BilanzRowParser {
 
     public static Optional<BilanzRow> fromOdfTableRow(final OdfTableRow row, final String sourceName) {
         try {
+            Worksheet.ColumnLayout layout = Worksheet.fromSheetName(sourceName)
+                    .map(Worksheet::getColumnLayout)
+                    .orElse(Worksheet.ColumnLayout.SHOP_PAYMENT_CATEGORY);
+
+            if (row.getCellCount() < layout.getColumnCount()) {
+                log.debug("Skipping row '{}' with {} cells, expected at least {} for layout {}.",
+                        debugRowValues(row), row.getCellCount(), layout.getColumnCount(), layout);
+                return Optional.empty();
+            }
+
             // in order to handle LibreOffice-specific currency values we need to parse properly and handle mixture of '.' and ',' in numbers.
             DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMANY);
             DecimalFormat format = new DecimalFormat();
@@ -40,16 +50,9 @@ public final class BilanzRowParser {
                     .payment(row.getCellByIndex(4).getStringValue()) //
                     .source(sourceName);
 
-            // Different column mapping for income (Einnahmen) vs spending (Ausgaben)
-            boolean isIncome = Worksheet.fromSheetName(sourceName)
-                    .map(Worksheet::isIncome)
-                    .orElse(false);
-            if (isIncome) {
-                // For income: column 3 is category, column 4 is payment, no shop column
-                bilanzRow.category(row.getCellByIndex(3).getStringValue());
-            } else {
-                // For spending: column 3 is shop, column 4 is payment, column 5 is category
-                bilanzRow.shop(row.getCellByIndex(3).getStringValue()) //
+            switch (layout) {
+                case CATEGORY_PAYMENT -> bilanzRow.category(row.getCellByIndex(3).getStringValue());
+                case SHOP_PAYMENT_CATEGORY -> bilanzRow.shop(row.getCellByIndex(3).getStringValue()) //
                         .category(row.getCellByIndex(5).getStringValue());
             }
 

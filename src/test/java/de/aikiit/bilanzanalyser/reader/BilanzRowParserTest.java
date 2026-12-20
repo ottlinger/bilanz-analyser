@@ -1,6 +1,7 @@
 package de.aikiit.bilanzanalyser.reader;
 
 import de.aikiit.bilanzanalyser.entity.BilanzRow;
+import de.aikiit.bilanzanalyser.entity.Worksheet;
 import org.junit.jupiter.api.Test;
 import org.odftoolkit.odfdom.doc.OdfDocument;
 import org.odftoolkit.odfdom.doc.OdfSpreadsheetDocument;
@@ -69,6 +70,44 @@ class BilanzRowParserTest {
                     .amount(new BigDecimal("12000.34")) //
                     .description("Just a test row") //
                     .shop("ReWe").payment("EC").category("Lebensmittel").source(SPENDING).build());
+        }
+    }
+
+    @Test
+    void fromOdfTableRowHausNkUsesIncomeColumnLayoutWithoutShop() throws Exception {
+        try (OdfDocument document = OdfSpreadsheetDocument.newSpreadsheetDocument()) {
+            OdfTable table = OdfTable.newTable(document, 2, 5);
+            table.setTableName(Worksheet.HAUS_NK.getSheetName());
+
+            OdfTableRow row = table.getRowByIndex(0);
+            row.getCellByIndex(0).setStringValue("2026-01-07");
+            row.getCellByIndex(1).setStringValue("126,29 €");
+            row.getCellByIndex(2).setStringValue("VEMA Konzept Basler");
+            row.getCellByIndex(3).setStringValue("Haftpflichtversicherung");
+            row.getCellByIndex(4).setStringValue("Überwiesen");
+
+            assertThat(fromOdfTableRow(row, Worksheet.HAUS_NK.getSheetName())).isPresent().contains(BilanzRow.builder()
+                    .date(LocalDate.parse("2026-01-07"))
+                    .amount(new BigDecimal("126.29"))
+                    .description("VEMA Konzept Basler")
+                    .category("Haftpflichtversicherung")
+                    .payment("Überwiesen")
+                    .source(Worksheet.HAUS_NK.getSheetName())
+                    .build());
+        }
+    }
+
+    @Test
+    void fromOdfTableRowWithTooFewColumnsIsSkipped() throws Exception {
+        try (OdfDocument document = OdfSpreadsheetDocument.newSpreadsheetDocument()) {
+            OdfTable table = OdfTable.newTable(document, 2, 4);
+            OdfTableRow row = table.getRowByIndex(0);
+            row.getCellByIndex(0).setStringValue("2026-01-07");
+            row.getCellByIndex(1).setStringValue("126,29 €");
+            row.getCellByIndex(2).setStringValue("VEMA Konzept Basler");
+            row.getCellByIndex(3).setStringValue("Haftpflichtversicherung");
+
+            assertThat(fromOdfTableRow(row, Worksheet.HAUS_NK.getSheetName())).isEmpty();
         }
     }
 
