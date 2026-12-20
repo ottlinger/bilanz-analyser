@@ -62,7 +62,7 @@
 <a class="jxr_linenumber" name="L54" href="#L54">54</a>              }
 <a class="jxr_linenumber" name="L55" href="#L55">55</a>  
 <a class="jxr_linenumber" name="L56" href="#L56">56</a>              <em class="jxr_comment">// ODS default is 1048576 albeit it's only empty rows</em>
-<a class="jxr_linenumber" name="L57" href="#L57">57</a>              log.info(<span class="jxr_string">"Given table '{}' has {} rows"</span>, <strong class="jxr_keyword">this</strong>.tableName, table.getRowCount());
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>              log.debug(<span class="jxr_string">"Given table '{}' has {} rows"</span>, <strong class="jxr_keyword">this</strong>.tableName, table.getRowCount());
 <a class="jxr_linenumber" name="L58" href="#L58">58</a>  
 <a class="jxr_linenumber" name="L59" href="#L59">59</a>              List&lt;BilanzRow&gt; rows = <strong class="jxr_keyword">new</strong> ArrayList&lt;&gt;();
 <a class="jxr_linenumber" name="L60" href="#L60">60</a>              AtomicInteger counter = <strong class="jxr_keyword">new</strong> AtomicInteger(0);
@@ -73,7 +73,7 @@
 <a class="jxr_linenumber" name="L65" href="#L65">65</a>                  OdfTableRow row = table.getRowByIndex(rowCount);
 <a class="jxr_linenumber" name="L66" href="#L66">66</a>  
 <a class="jxr_linenumber" name="L67" href="#L67">67</a>                  <strong class="jxr_keyword">if</strong> (counter.get() &gt;= <strong class="jxr_keyword">this</strong>.maxEmptyLines) {
-<a class="jxr_linenumber" name="L68" href="#L68">68</a>                      log.info(<span class="jxr_string">"STOPPING due to too many empty lines ({}) after having read {} non-empty rows."</span>, <strong class="jxr_keyword">this</strong>.maxEmptyLines, readRows.get());
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>                      log.info(<span class="jxr_string">"STOPPING due to too many empty lines ({}) after having read {} non-empty rows in '{}'."</span>, <strong class="jxr_keyword">this</strong>.maxEmptyLines, readRows.get(), <strong class="jxr_keyword">this</strong>.tableName);
 <a class="jxr_linenumber" name="L69" href="#L69">69</a>                      <strong class="jxr_keyword">break</strong>;
 <a class="jxr_linenumber" name="L70" href="#L70">70</a>                  }
 <a class="jxr_linenumber" name="L71" href="#L71">71</a>  
@@ -96,7 +96,7 @@
 <a class="jxr_linenumber" name="L88" href="#L88">88</a>                  }
 <a class="jxr_linenumber" name="L89" href="#L89">89</a>              }
 <a class="jxr_linenumber" name="L90" href="#L90">90</a>  
-<a class="jxr_linenumber" name="L91" href="#L91">91</a>              log.info(<span class="jxr_string">"Extracted {} rows successfully, while skipping {} not well formatted rows."</span>, rows.size(), rowsWithParsingErrors.get());
+<a class="jxr_linenumber" name="L91" href="#L91">91</a>              log.info(<span class="jxr_string">"Extracted {} rows from {} successfully, while skipping {} not well formatted rows."</span>, rows.size(), <strong class="jxr_keyword">this</strong>.tableName, rowsWithParsingErrors.get());
 <a class="jxr_linenumber" name="L92" href="#L92">92</a>              <strong class="jxr_keyword">return</strong> result.withRows(rows);
 <a class="jxr_linenumber" name="L93" href="#L93">93</a>          } <strong class="jxr_keyword">catch</strong> (Exception e) {
 <a class="jxr_linenumber" name="L94" href="#L94">94</a>              <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IOException(e);

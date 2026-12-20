@@ -35,7 +35,7 @@
 <a class="jxr_linenumber" name="L27" href="#L27">27</a>              }
 <a class="jxr_linenumber" name="L28" href="#L28">28</a>  
 <a class="jxr_linenumber" name="L29" href="#L29">29</a>              <em class="jxr_comment">// sources that can be used during upload</em>
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>              <strong class="jxr_keyword">for</strong> (String source : List.of(<span class="jxr_string">"Ausgaben"</span>, <span class="jxr_string">"Einnahmen"</span>)) {
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>              <strong class="jxr_keyword">for</strong> (String source : List.of(<span class="jxr_string">"Ausgaben"</span>, <span class="jxr_string">"Einnahmen"</span>, <span class="jxr_string">"HausNK"</span>)) {
 <a class="jxr_linenumber" name="L31" href="#L31">31</a>                  sourceRepository.findByName(source).orElseGet(() -&gt; {
 <a class="jxr_linenumber" name="L32" href="#L32">32</a>                      <a name="SourceEntity" href="../../../../../de/aikiit/bilanzanalyser/entity/database/SourceEntity.html#SourceEntity">SourceEntity</a> sourceEntity = <strong class="jxr_keyword">new</strong> <a name="SourceEntity" href="../../../../../de/aikiit/bilanzanalyser/entity/database/SourceEntity.html#SourceEntity">SourceEntity</a>();
 <a class="jxr_linenumber" name="L33" href="#L33">33</a>                      sourceEntity.setName(source);
