@@ -74,10 +74,10 @@
 <th>Line</th></tr>
 <tr class="b">
 <td>de/aikiit/bilanzanalyser/analyse/AnalyseController.java</td>
-<td><a href="./xref/de/aikiit/bilanzanalyser/analyse/AnalyseController.html#L114">114</a></td></tr>
+<td><a href="./xref/de/aikiit/bilanzanalyser/analyse/AnalyseController.html#L115">115</a></td></tr>
 <tr class="a">
 <td>de/aikiit/bilanzanalyser/analyse/AnalyseController.java</td>
-<td><a href="./xref/de/aikiit/bilanzanalyser/analyse/AnalyseController.html#L130">130</a></td></tr>
+<td><a href="./xref/de/aikiit/bilanzanalyser/analyse/AnalyseController.html#L131">131</a></td></tr>
 <tr class="b">
 <td colspan="2">
 <pre>public ResponseEntity&lt;List&lt;CategoryEntry&gt;&gt; getDetailsByMonthDimensionAndValue(
@@ -89,7 +89,7 @@
             return ResponseEntity.badRequest().build();
         }
         try {
-            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), &quot;Ausgaben&quot;));</pre></td></tr></table></section></section>        </main>
+            return ResponseEntity.ok(analyseService.getEntriesForMonthAndValueBySource(month.trim(), parsedDimension.get(), value.trim(), Worksheet.AUSGABEN.getSheetName()));</pre></td></tr></table></section></section>        </main>
       </div>
     </div>
     <hr/>
