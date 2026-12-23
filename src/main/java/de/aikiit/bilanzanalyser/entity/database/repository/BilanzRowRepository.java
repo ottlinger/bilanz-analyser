@@ -74,4 +74,7 @@ public interface BilanzRowRepository extends JpaRepository<BilanzRowEntity, Long
 
     @Query("SELECT YEAR(b.date), MONTH(b.date), COALESCE(c.name, '<empty>'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.category c WHERE b.date IS NOT NULL AND b.source.analysisType = :analysisType GROUP BY YEAR(b.date), MONTH(b.date), c.name ORDER BY YEAR(b.date) ASC, MONTH(b.date) ASC, c.name ASC")
     List<Object[]> sumAmountByMonthAndCategoryByAnalysisType(@Param("analysisType") AnalysisType analysisType);
+
+    @Query("SELECT YEAR(b.date), MONTH(b.date), b.source.analysisType, COALESCE(c.name, '<empty>'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.category c WHERE b.date IS NOT NULL GROUP BY YEAR(b.date), MONTH(b.date), b.source.analysisType, c.name ORDER BY YEAR(b.date) ASC, MONTH(b.date) ASC, SUM(b.amount) DESC")
+    List<Object[]> sumAmountByMonthAndAnalysisTypeAndCategory();
 }

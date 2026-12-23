@@ -197,4 +197,72 @@ class AnalyseServiceTest {
                 new YearlyAnalysisData.CategorySeries("Medien", List.of(BigDecimal.ZERO, new BigDecimal("25.50")))
         );
     }
+
+    @Test
+    void getMonthlyOverviewAggregatesIncomeAndExpenseByMonth() {
+        when(bilanzRowRepository.sumAmountByMonthAndAnalysisTypeAndCategory()).thenReturn(List.of(
+                new Object[]{2025, 1, AnalysisType.INCOME, "Gehalt", new BigDecimal("1000.00")},
+                new Object[]{2025, 1, AnalysisType.EXPENSE, "Lebensmittel", new BigDecimal("350.00")},
+                new Object[]{2025, 1, AnalysisType.EXPENSE, "Medien", new BigDecimal("150.00")},
+                new Object[]{2025, 2, AnalysisType.INCOME, "Gehalt", new BigDecimal("1200.00")},
+                new Object[]{2025, 2, AnalysisType.EXPENSE, "Lebensmittel", new BigDecimal("600.00")}
+        ));
+
+        List<MonthlyOverviewData> result = analyseService.getMonthlyOverview();
+
+        assertThat(result)
+                .hasSize(2)
+                .containsExactly(
+                        new MonthlyOverviewData(
+                                "2025-01",
+                                new BigDecimal("1000.00"),
+                                new BigDecimal("500.00"),
+                                new BigDecimal("500.00"),
+                                List.of(new CategoryAmount("Gehalt", new BigDecimal("1000.00"))),
+                                List.of(
+                                        new CategoryAmount("Lebensmittel", new BigDecimal("350.00")),
+                                        new CategoryAmount("Medien", new BigDecimal("150.00"))
+                                )
+                        ),
+                        new MonthlyOverviewData(
+                                "2025-02",
+                                new BigDecimal("1200.00"),
+                                new BigDecimal("600.00"),
+                                new BigDecimal("600.00"),
+                                List.of(new CategoryAmount("Gehalt", new BigDecimal("1200.00"))),
+                                List.of(new CategoryAmount("Lebensmittel", new BigDecimal("600.00")))
+                        )
+                );
+    }
+
+    @Test
+    void getMonthlyOverviewHandlesPartialDataAndNegativeSaldo() {
+        when(bilanzRowRepository.sumAmountByMonthAndAnalysisTypeAndCategory()).thenReturn(List.of(
+                new Object[]{2025, 1, AnalysisType.INCOME, "Gehalt", new BigDecimal("1000.00")},
+                new Object[]{2025, 2, AnalysisType.EXPENSE, "Lebensmittel", new BigDecimal("600.00")}
+        ));
+
+        List<MonthlyOverviewData> result = analyseService.getMonthlyOverview();
+
+        assertThat(result)
+                .hasSize(2)
+                .containsExactly(
+                        new MonthlyOverviewData(
+                                "2025-01",
+                                new BigDecimal("1000.00"),
+                                BigDecimal.ZERO,
+                                new BigDecimal("1000.00"),
+                                List.of(new CategoryAmount("Gehalt", new BigDecimal("1000.00"))),
+                                List.of()
+                        ),
+                        new MonthlyOverviewData(
+                                "2025-02",
+                                BigDecimal.ZERO,
+                                new BigDecimal("600.00"),
+                                new BigDecimal("-600.00"),
+                                List.of(),
+                                List.of(new CategoryAmount("Lebensmittel", new BigDecimal("600.00")))
+                        )
+                );
+    }
 }

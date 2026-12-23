@@ -383,4 +383,41 @@ class AnalyseControllerITest {
         assertThat(result.get(1).name()).isEqualTo("Lebensmittel");
         assertThat(result.get(1).value()).isEqualByComparingTo("55.40");
     }
+
+    @Test
+    void monthlyOverviewPageRenders() throws Exception {
+        for (String path : List.of("/monthly-overview", "/monthly-overview.html")) {
+            String html = mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(view().name("monthly-overview"))
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString();
+
+            assertThat(html).contains("id=\"monthlyChart\"");
+        }
+    }
+
+    @Test
+    void monthlyOverviewApiReturnsCombinedIncomeAndExpenses() throws Exception {
+        String response = mockMvc.perform(get("/api/monthly-overview"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        List<MonthlyOverviewData> result = objectMapper.readValue(response, new TypeReference<>() {
+        });
+
+        assertThat(result).isNotEmpty();
+        MonthlyOverviewData marchData = result.stream()
+                .filter(m -> m.month().equals("2025-03"))
+                .findFirst()
+                .orElseThrow();
+        assertThat(marchData.income()).isEqualByComparingTo("550.00");
+        assertThat(marchData.expense()).isEqualByComparingTo("85.39");
+        assertThat(marchData.saldo()).isEqualByComparingTo("464.61");
+        assertThat(marchData.incomeCategories()).isNotEmpty();
+        assertThat(marchData.expenseCategories()).isNotEmpty();
+    }
 }

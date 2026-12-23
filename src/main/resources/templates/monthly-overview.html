@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/icons/bootstrap-icons.min.css}" rel="stylesheet">
+    <title>Einnahmen-Ausgaben-Übersicht</title>
+</head>
+<body>
+<main>
+    <div class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="mb-1">Einnahmen-Ausgaben-Übersicht</h2>
+                <p class="mb-0">
+                    Zurück zur <a th:href="@{/}"><i class="bi bi-house"></i> Startseite</a>,
+                    zur <a th:href="@{/yearly-analyse}"><i class="bi bi-graph-down"></i> Ausgaben-Jahresanalyse</a>
+                    oder zur <a th:href="@{/yearly-analyse-income}"><i class="bi bi-graph-up"></i> Einnahmen-Jahresanalyse</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3 class="mb-3">Monatliche Entwicklung von Einnahmen, Ausgaben und Saldo</h3>
+
+            <div id="noDataMessage" class="alert alert-info d-none" role="alert">
+                Keine Daten vorhanden.
+            </div>
+
+            <div id="monthlyChart" style="width: 100%; max-width: 1100px; height: 550px;"></div>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/echarts/echarts.min.js}"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/axios/axios.min.js}"></script>
+<script type="text/javascript">
+    const chartContainer = document.getElementById('monthlyChart');
+    const noDataMessage = document.getElementById('noDataMessage');
+    const chart = echarts.init(chartContainer);
+    const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+
+    function formatText(value) {
+        if (!value || value === '<empty>') {
+            return 'n/a';
+        }
+        return value;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function renderCategoryBreakdown(categories) {
+        if (!categories || categories.length === 0) {
+            return '';
+        }
+        let html = '';
+        categories.forEach(cat => {
+            const val = Number(cat.value) || 0;
+            if (val !== 0) {
+                html += '&nbsp;&nbsp;&bull; ' + escapeHtml(formatText(cat.name)) + ': ' + euroFormatter.format(val) + '<br/>';
+            }
+        });
+        return html;
+    }
+
+    function loadMonthlyChart() {
+        axios.get('/api/monthly-overview')
+            .then(response => {
+                const data = response.data;
+                if (!data || data.length === 0) {
+                    chart.clear();
+                    chartContainer.classList.add('d-none');
+                    noDataMessage.classList.remove('d-none');
+                    return;
+                }
+
+                noDataMessage.classList.add('d-none');
+                chartContainer.classList.remove('d-none');
+                chart.resize();
+
+                const months = data.map(item => item.month);
+                const incomeData = data.map(item => item.income);
+                const expenseData = data.map(item => item.expense);
+                const saldoData = data.map(item => item.saldo);
+
+                const option = {
+                    title: {
+                        text: 'Einnahmen-Ausgaben-Übersicht (alle Monate)',
+                        left: 'center'
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function (params) {
+                            if (!params || params.length === 0) {
+                                return '';
+                            }
+                            const item = data[params[0].dataIndex];
+                            if (!item) {
+                                return '';
+                            }
+                            let html = '<b>' + escapeHtml(item.month) + '</b><br/>';
+                            html += '<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:#198754;"></span> ';
+                            html += 'Einnahmen: <b>' + euroFormatter.format(item.income) + '</b><br/>';
+                            html += renderCategoryBreakdown(item.incomeCategories);
+
+                            html += '<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:#dc3545;"></span> ';
+                            html += 'Ausgaben: <b>' + euroFormatter.format(item.expense) + '</b><br/>';
+                            html += renderCategoryBreakdown(item.expenseCategories);
+
+                            const saldoVal = Number(item.saldo) || 0;
+                            const saldoColor = saldoVal >= 0 ? '#198754' : '#dc3545';
+                            html += '<hr style="margin:4px 0;"/>';
+                            html += '<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:#0d6efd;"></span> ';
+                            html += 'Saldo (Einnahmen - Ausgaben): <b style="color:' + saldoColor + ';">' + euroFormatter.format(saldoVal) + '</b>';
+                            return html;
+                        }
+                    },
+                    legend: {
+                        top: 'bottom',
+                        type: 'scroll'
+                    },
+                    grid: {
+                        left: 24,
+                        right: 24,
+                        top: 56,
+                        bottom: 56,
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: months
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: function (val) {
+                                return euroFormatter.format(val);
+                            }
+                        }
+                    },
+                    series: [
+                        {
+                            name: 'Einnahmen',
+                            type: 'line',
+                            smooth: false,
+                            symbolSize: 6,
+                            itemStyle: { color: '#198754' },
+                            lineStyle: { color: '#198754' },
+                            emphasis: {
+                                focus: 'series'
+                            },
+                            data: incomeData
+                        },
+                        {
+                            name: 'Ausgaben',
+                            type: 'line',
+                            smooth: false,
+                            symbolSize: 6,
+                            itemStyle: { color: '#dc3545' },
+                            lineStyle: { color: '#dc3545' },
+                            emphasis: {
+                                focus: 'series'
+                            },
+                            data: expenseData
+                        },
+                        {
+                            name: 'Saldo',
+                            type: 'line',
+                            smooth: false,
+                            symbolSize: 6,
+                            itemStyle: { color: '#0d6efd' },
+                            lineStyle: { color: '#0d6efd', type: 'dashed' },
+                            emphasis: {
+                                focus: 'series'
+                            },
+                            data: saldoData
+                        }
+                    ]
+                };
+
+                chart.setOption(option, true);
+            })
+            .catch(error => {
+                console.error('Error loading monthly overview data:', error);
+            });
+    }
+
+    window.addEventListener('resize', function () {
+        chart.resize();
+    });
+
+    loadMonthlyChart();
+</script>
+</body>
+</html>

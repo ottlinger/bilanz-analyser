@@ -158,4 +158,52 @@ public class AnalyseService {
                 ))
                 .toList();
     }
+
+    public List<MonthlyOverviewData> getMonthlyOverview() {
+        List<Object[]> rows = bilanzRowRepository.sumAmountByMonthAndAnalysisTypeAndCategory();
+        Map<String, BigDecimal> incomeMap = new LinkedHashMap<>();
+        Map<String, BigDecimal> expenseMap = new LinkedHashMap<>();
+        Map<String, List<CategoryAmount>> incomeCategoriesMap = new LinkedHashMap<>();
+        Map<String, List<CategoryAmount>> expenseCategoriesMap = new LinkedHashMap<>();
+        Set<String> allMonths = new LinkedHashSet<>();
+
+        for (Object[] row : rows) {
+            int year = ((Number) row[0]).intValue();
+            int month = ((Number) row[1]).intValue();
+            AnalysisType analysisType = (AnalysisType) row[2];
+            String category = (String) row[3];
+            BigDecimal amount = row[4] instanceof BigDecimal bd ? bd : new BigDecimal(row[4].toString());
+            String monthKey = YearMonth.of(year, month).toString();
+
+            allMonths.add(monthKey);
+            if (analysisType == AnalysisType.INCOME) {
+                incomeMap.merge(monthKey, amount, BigDecimal::add);
+                incomeCategoriesMap
+                        .computeIfAbsent(monthKey, k -> new ArrayList<>())
+                        .add(new CategoryAmount(category, amount));
+            } else if (analysisType == AnalysisType.EXPENSE) {
+                expenseMap.merge(monthKey, amount, BigDecimal::add);
+                expenseCategoriesMap
+                        .computeIfAbsent(monthKey, k -> new ArrayList<>())
+                        .add(new CategoryAmount(category, amount));
+            }
+        }
+
+        return allMonths.stream()
+                .sorted()
+                .map(month -> {
+                    BigDecimal income = incomeMap.getOrDefault(month, BigDecimal.ZERO);
+                    BigDecimal expense = expenseMap.getOrDefault(month, BigDecimal.ZERO);
+                    BigDecimal saldo = income.subtract(expense);
+                    return new MonthlyOverviewData(
+                            month,
+                            income,
+                            expense,
+                            saldo,
+                            incomeCategoriesMap.getOrDefault(month, List.of()),
+                            expenseCategoriesMap.getOrDefault(month, List.of())
+                    );
+                })
+                .toList();
+    }
 }

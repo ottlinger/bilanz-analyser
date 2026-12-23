@@ -54,6 +54,11 @@ public final class AnalyseController {
         return new ModelAndView("yearly-analyse-income");
     }
 
+    @GetMapping({"/monthly-overview", "/monthly-overview.html"})
+    public ModelAndView monthlyOverview() {
+        return new ModelAndView("monthly-overview");
+    }
+
     @RequestMapping("/api/categories")
     public List<CategoryEntity> getCategories() {
         return categoryRepository.findAll();
@@ -141,5 +146,10 @@ public final class AnalyseController {
         } catch (DateTimeParseException e) {
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    @GetMapping("/api/monthly-overview")
+    public ResponseEntity<List<MonthlyOverviewData>> getMonthlyOverview() {
+        return ResponseEntity.ok(analyseService.getMonthlyOverview());
     }
 }
