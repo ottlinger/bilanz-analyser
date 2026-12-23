@@ -50,34 +50,31 @@ public final class BilanzRowParser {
 <span class="fc" id="L50">                        .category(row.getCellByIndex(5).getStringValue());</span>
             }
 
-            // map special values in date column to fallback date in entity
-<span class="fc" id="L54">            var sourceDate = row.getCellByIndex(0).getStringValue().trim();</span>
-<span class="fc bfc" id="L55" title="All 4 branches covered.">            if (!sourceDate.isBlank() &amp;&amp; !&quot;?&quot;.equals(sourceDate)) {</span>
-<span class="fc" id="L56">                bilanzRow.date(LocalDate.parse(sourceDate));</span>
-            }
+<span class="fc" id="L53">            var sourceDate = row.getCellByIndex(0).getStringValue().trim();</span>
+<span class="fc" id="L54">            bilanzRow.date(LocalDate.parse(sourceDate));</span>
 
-<span class="fc" id="L59">            return Optional.of(bilanzRow.build());</span>
-<span class="fc" id="L60">        } catch (Exception e) {</span>
-<span class="fc" id="L61">            log.debug(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
-<span class="fc" id="L62">            return Optional.empty();</span>
+<span class="fc" id="L56">            return Optional.of(bilanzRow.build());</span>
+<span class="fc" id="L57">        } catch (Exception e) {</span>
+<span class="fc" id="L58">            log.debug(&quot;Skipping row '{}' due to: {}&quot;, debugRowValues(row), e.getMessage());</span>
+<span class="fc" id="L59">            return Optional.empty();</span>
         }
     }
 
     static String debugRowValues(final OdfTableRow row) {
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (row == null) {</span>
-<span class="fc" id="L68">            return &quot;null&quot;;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (row == null) {</span>
+<span class="fc" id="L65">            return &quot;null&quot;;</span>
         }
-<span class="fc" id="L70">        StringBuilder sb = new StringBuilder(&quot;[&quot;);</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; 6; i++) {</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (i &gt; 0) sb.append(&quot;, &quot;);</span>
+<span class="fc" id="L67">        StringBuilder sb = new StringBuilder(&quot;[&quot;);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i = 0; i &lt; 6; i++) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (i &gt; 0) sb.append(&quot;, &quot;);</span>
             try {
-<span class="fc" id="L74">                sb.append(row.getCellByIndex(i).getStringValue());</span>
-<span class="nc" id="L75">            } catch (Exception e) {</span>
-<span class="nc" id="L76">                sb.append(&quot;&lt;empty&gt;&quot;);</span>
-<span class="fc" id="L77">            }</span>
+<span class="fc" id="L71">                sb.append(row.getCellByIndex(i).getStringValue());</span>
+<span class="nc" id="L72">            } catch (Exception e) {</span>
+<span class="nc" id="L73">                sb.append(&quot;&lt;empty&gt;&quot;);</span>
+<span class="fc" id="L74">            }</span>
         }
-<span class="fc" id="L79">        sb.append(&quot;]&quot;);</span>
-<span class="fc" id="L80">        return sb.toString();</span>
+<span class="fc" id="L76">        sb.append(&quot;]&quot;);</span>
+<span class="fc" id="L77">        return sb.toString();</span>
     }
 
     /**
@@ -87,10 +84,10 @@ public final class BilanzRowParser {
      * @return trimmed amount in order to be parseable as a numeric.
      */
     static String cleanUpAmount(final String amount) {
-<span class="fc bfc" id="L90" title="All 4 branches covered.">        if (amount != null &amp;&amp; !amount.isEmpty()) {</span>
-<span class="fc" id="L91">            return amount.replace(&quot;€&quot;, &quot;&quot;).trim();</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">        if (amount != null &amp;&amp; !amount.isEmpty()) {</span>
+<span class="fc" id="L88">            return amount.replace(&quot;€&quot;, &quot;&quot;).trim();</span>
         }
-<span class="fc" id="L93">        return amount;</span>
+<span class="fc" id="L90">        return amount;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
