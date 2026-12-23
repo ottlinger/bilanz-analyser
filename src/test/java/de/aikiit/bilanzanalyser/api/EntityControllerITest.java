@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -142,5 +143,21 @@ class EntityControllerITest {
     void apiEntitiesReturnsBadRequestForUnknownType() throws Exception {
         mockMvc.perform(get("/api/entities").param("type", "unknown"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deleteBilanzRowRemovesExistingRow() throws Exception {
+        Long id = bilanzRowRepository.findAll().get(0).getId();
+
+        mockMvc.perform(delete("/api/entities/bilanz-rows/{id}", id))
+                .andExpect(status().isNoContent());
+
+        assertThat(bilanzRowRepository.existsById(id)).isFalse();
+    }
+
+    @Test
+    void deleteBilanzRowReturnsNotFoundForUnknownId() throws Exception {
+        mockMvc.perform(delete("/api/entities/bilanz-rows/{id}", 999999L))
+                .andExpect(status().isNotFound());
     }
 }

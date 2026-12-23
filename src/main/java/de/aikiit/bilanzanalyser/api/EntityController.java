@@ -6,7 +6,9 @@ import de.aikiit.bilanzanalyser.entity.database.repository.PaymentRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.ShopRepository;
 import de.aikiit.bilanzanalyser.entity.database.repository.SourceRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.ModelAndView;
@@ -78,5 +80,14 @@ public final class EntityController {
         };
 
         return ResponseEntity.ok(result);
+    }
+
+    @DeleteMapping("/api/entities/bilanz-rows/{id}")
+    public ResponseEntity<Void> deleteBilanzRow(@PathVariable("id") final Long id) {
+        if (!bilanzRowRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        bilanzRowRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
