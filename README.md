@@ -10,8 +10,21 @@ Helper to analyze the local Bilanz file (idea from 2026-02-03)
 ## Abstract
 
 I do have a highly-customized ODS/spreadsheet with my personal balance sheet. 
+It contains a bunch of tables with certain logics.
 
-It contains a bunch of tables with certain logics. One of them is called Ausgaben/spending and its data is supposed to be visualised with this application.
+### Spending
+
+One of them is called Ausgaben/spending and its data is supposed to be visualised with this application.
+Other spending type entries are taken from the worksheets:
+* Ausgaben
+* HausNK
+* regelmäßige Ausgaben
+
+### Income
+
+Income entries are taken from the worksheet 'Einnahmen'.
+
+Empty rows and rows with no date are skipped.
 
 # Roadmap
 

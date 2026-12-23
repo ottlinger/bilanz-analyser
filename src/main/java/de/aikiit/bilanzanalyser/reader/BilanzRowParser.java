@@ -50,11 +50,8 @@ public final class BilanzRowParser {
                         .category(row.getCellByIndex(5).getStringValue());
             }
 
-            // map special values in date column to fallback date in entity
             var sourceDate = row.getCellByIndex(0).getStringValue().trim();
-            if (!sourceDate.isBlank() && !"?".equals(sourceDate)) {
-                bilanzRow.date(LocalDate.parse(sourceDate));
-            }
+            bilanzRow.date(LocalDate.parse(sourceDate));
 
             return Optional.of(bilanzRow.build());
         } catch (Exception e) {

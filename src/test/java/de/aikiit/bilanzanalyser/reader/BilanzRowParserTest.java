@@ -63,13 +63,9 @@ class BilanzRowParserTest {
     }
 
     @Test
-    void fromOdfTableRowSpecialDateHandlingMappedToDefault() throws Exception {
+    void fromOdfTableRowSpecialDateHandlingIsSkipped() throws Exception {
         for (String date : new String[]{null, "?", " ?  ", " "}) {
-            assertThat(fromOdfTableRow(createExampleRow(date, true), SPENDING)).isPresent().contains(BilanzRow.builder() //
-                    .date(BilanzRow.FALLBACK_DATE) //
-                    .amount(new BigDecimal("12000.34")) //
-                    .description("Just a test row") //
-                    .shop("ReWe").payment("EC").category("Lebensmittel").source(SPENDING).build());
+            assertThat(fromOdfTableRow(createExampleRow(date, true), SPENDING)).isEmpty();
         }
     }
 
