@@ -1,3 +1,3 @@
 #!/bin/bash
-echo "Launching appi without seeding data..."
+echo "Launching app without seeding data..."
 ./mvnw clean spring-boot:run
