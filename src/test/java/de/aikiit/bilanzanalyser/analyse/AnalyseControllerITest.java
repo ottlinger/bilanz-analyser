@@ -395,6 +395,7 @@ class AnalyseControllerITest {
                     .getContentAsString();
 
             assertThat(html).contains("id=\"monthlyChart\"");
+            assertThat(html).contains("id=\"monthlyTableBody\"");
         }
     }
 
