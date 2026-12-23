@@ -13,7 +13,7 @@ public enum Worksheet {
     AUSGABEN("Ausgaben", AnalysisType.EXPENSE, ColumnLayout.SHOP_PAYMENT_CATEGORY),
     EINNAHMEN("Einnahmen", AnalysisType.INCOME, ColumnLayout.CATEGORY_PAYMENT),
     HAUS_NK("HausNK", AnalysisType.EXPENSE, ColumnLayout.CATEGORY_PAYMENT),
-    REGELMAESSIGE_AUSGABEN("regelmäßige Ausgaben", AnalysisType.EXPENSE, ColumnLayout.SHOP_PAYMENT_CATEGORY);
+    REGELMAESSIGE_AUSGABEN("regelmäßige Ausgaben", AnalysisType.EXPENSE, ColumnLayout.CATEGORY_PAYMENT);
 
     /**
      * Defines how columns 3..5 are mapped after Date (0), Amount (1), Description (2).

@@ -30,6 +30,8 @@ class WorksheetTest {
 
         assertThat(Worksheet.REGELMAESSIGE_AUSGABEN.getSheetName()).isEqualTo("regelmäßige Ausgaben");
         assertThat(Worksheet.REGELMAESSIGE_AUSGABEN.isExpense()).isTrue();
+        assertThat(Worksheet.REGELMAESSIGE_AUSGABEN.getColumnLayout()).isEqualTo(Worksheet.ColumnLayout.CATEGORY_PAYMENT);
+        assertThat(Worksheet.REGELMAESSIGE_AUSGABEN.getColumnLayout().getColumnCount()).isEqualTo(5);
     }
 
     @Test
