@@ -61,7 +61,10 @@
                     <i class="bi bi-table me-1"></i>
                     <span th:text="${entityLabel}">Entität</span>
                 </h5>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button id="sourceFilterResetBtn" type="button" class="btn btn-sm btn-outline-warning text-dark d-none" title="Quellenfilter zurücksetzen">
+                        <i class="bi bi-funnel-fill me-1"></i><span id="sourceFilterBadgeText"></span> <i class="bi bi-x-lg ms-1"></i>
+                    </button>
                     <span id="entriesCountBadge" class="badge bg-secondary fs-6">0 Einträge</span>
                     <span id="entriesSumBadge" class="badge bg-primary fs-6 d-none"></span>
                 </div>
@@ -83,6 +86,8 @@
     const tableBody = document.getElementById('tableBody');
     const entriesCountBadge = document.getElementById('entriesCountBadge');
     const entriesSumBadge = document.getElementById('entriesSumBadge');
+    const sourceFilterResetBtn = document.getElementById('sourceFilterResetBtn');
+    const sourceFilterBadgeText = document.getElementById('sourceFilterBadgeText');
     const euroFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
     const COLUMNS_BY_TYPE = {
@@ -104,6 +109,7 @@
 
     const columns = COLUMNS_BY_TYPE[entityType] || COLUMNS_BY_TYPE['default'];
     let currentRows = [];
+    let selectedSources = null; // null = alle Quellen ausgewählt
     let currentSortKey = entityType === 'bilanz-rows' ? 'date' : 'id';
     let currentSortDirection = entityType === 'bilanz-rows' ? 'desc' : 'asc';
 
@@ -113,6 +119,154 @@
         }
         return value;
     }
+
+    function getSourceCounts() {
+        const counts = new Map();
+        currentRows.forEach(row => {
+            const src = formatText(row.source);
+            counts.set(src, (counts.get(src) || 0) + 1);
+        });
+        return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], 'de', { sensitivity: 'base' }));
+    }
+
+    function updateSourceFilterIndicator() {
+        const allSources = getSourceCounts().map(([src]) => src);
+        const isFiltered = selectedSources !== null && selectedSources.size < allSources.length;
+
+        const filterBtn = document.getElementById('sourceFilterDropdownBtn');
+        if (filterBtn) {
+            const funnelIcon = filterBtn.querySelector('i');
+            if (funnelIcon) {
+                funnelIcon.className = isFiltered ? 'bi bi-funnel-fill text-warning' : 'bi bi-funnel';
+            }
+            filterBtn.title = isFiltered
+                ? 'Quelle filtern (' + selectedSources.size + ' von ' + allSources.length + ' aktiv)'
+                : 'Quelle filtern (Alle)';
+        }
+
+        if (isFiltered && entityType === 'bilanz-rows') {
+            const label = selectedSources.size === 0
+                ? 'Keine Quelle'
+                : Array.from(selectedSources).join(', ');
+            sourceFilterBadgeText.textContent = label;
+            sourceFilterResetBtn.classList.remove('d-none');
+        } else {
+            sourceFilterResetBtn.classList.add('d-none');
+        }
+    }
+
+    function buildSourceFilterDropdown() {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'dropdown d-inline-block ms-1';
+        wrapper.addEventListener('click', e => e.stopPropagation());
+
+        const btn = document.createElement('button');
+        btn.id = 'sourceFilterDropdownBtn';
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-light border-0 px-1 py-0';
+        btn.setAttribute('data-bs-toggle', 'dropdown');
+        btn.setAttribute('data-bs-auto-close', 'outside');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.title = 'Quelle filtern (Alle)';
+        btn.innerHTML = '<i class="bi bi-funnel"></i>';
+
+        const menu = document.createElement('div');
+        menu.className = 'dropdown-menu dropdown-menu-end p-2 shadow';
+        menu.style.minWidth = '230px';
+        menu.style.fontWeight = 'normal';
+
+        const sourceEntries = getSourceCounts();
+        const allSources = sourceEntries.map(([src]) => src);
+
+        const allCheckDiv = document.createElement('div');
+        allCheckDiv.className = 'form-check';
+        const allCheckbox = document.createElement('input');
+        allCheckbox.type = 'checkbox';
+        allCheckbox.className = 'form-check-input';
+        allCheckbox.id = 'sourceFilterAll';
+        allCheckbox.checked = selectedSources === null || selectedSources.size === allSources.length;
+        allCheckbox.indeterminate = selectedSources !== null && selectedSources.size > 0 && selectedSources.size < allSources.length;
+
+        const allLabel = document.createElement('label');
+        allLabel.className = 'form-check-label fw-semibold';
+        allLabel.htmlFor = 'sourceFilterAll';
+        allLabel.textContent = '(Alle) (' + currentRows.length + ')';
+
+        allCheckDiv.append(allCheckbox, allLabel);
+        menu.appendChild(allCheckDiv);
+
+        const divider = document.createElement('hr');
+        divider.className = 'dropdown-divider my-1';
+        menu.appendChild(divider);
+
+        const itemCheckboxes = [];
+        sourceEntries.forEach(([src, count], idx) => {
+            const checkDiv = document.createElement('div');
+            checkDiv.className = 'form-check';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'form-check-input';
+            cb.id = 'sourceFilterItem_' + idx;
+            cb.value = src;
+            cb.checked = selectedSources === null || selectedSources.has(src);
+
+            const label = document.createElement('label');
+            label.className = 'form-check-label d-flex justify-content-between align-items-center gap-2';
+            label.htmlFor = cb.id;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = src;
+            const countSpan = document.createElement('span');
+            countSpan.className = 'badge bg-secondary rounded-pill';
+            countSpan.textContent = count;
+            label.append(nameSpan, countSpan);
+
+            cb.addEventListener('change', () => {
+                const checkedValues = itemCheckboxes.filter(c => c.checked).map(c => c.value);
+                if (checkedValues.length === allSources.length) {
+                    selectedSources = null;
+                    allCheckbox.checked = true;
+                    allCheckbox.indeterminate = false;
+                } else {
+                    selectedSources = new Set(checkedValues);
+                    allCheckbox.checked = false;
+                    allCheckbox.indeterminate = checkedValues.length > 0;
+                }
+                updateSourceFilterIndicator();
+                renderTableBody();
+            });
+
+            itemCheckboxes.push(cb);
+            checkDiv.append(cb, label);
+            menu.appendChild(checkDiv);
+        });
+
+        allCheckbox.addEventListener('change', () => {
+            if (allCheckbox.checked) {
+                selectedSources = null;
+                itemCheckboxes.forEach(cb => { cb.checked = true; });
+            } else {
+                selectedSources = new Set();
+                itemCheckboxes.forEach(cb => { cb.checked = false; });
+            }
+            allCheckbox.indeterminate = false;
+            updateSourceFilterIndicator();
+            renderTableBody();
+        });
+
+        wrapper.append(btn, menu);
+        new bootstrap.Dropdown(btn, {
+            autoClose: 'outside',
+            popperConfig: { strategy: 'fixed' }
+        });
+        return wrapper;
+    }
+
+    sourceFilterResetBtn.addEventListener('click', () => {
+        selectedSources = null;
+        renderHeader();
+        renderTableBody();
+    });
 
     function renderHeader() {
         const tr = document.createElement('tr');
@@ -133,6 +287,9 @@
             }
 
             th.append(labelSpan, icon);
+            if (entityType === 'bilanz-rows' && col.key === 'source') {
+                th.appendChild(buildSourceFilterDropdown());
+            }
             th.addEventListener('click', function () {
                 if (currentSortKey === col.key) {
                     currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
@@ -152,6 +309,7 @@
         }
         tableHead.innerHTML = '';
         tableHead.appendChild(tr);
+        updateSourceFilterIndicator();
     }
 
     function deleteRow(row) {
@@ -168,9 +326,16 @@
 
     function renderTable() {
         renderHeader();
+        renderTableBody();
+    }
+
+    function renderTableBody() {
+        const filteredRows = (entityType === 'bilanz-rows' && selectedSources !== null)
+            ? currentRows.filter(row => selectedSources.has(formatText(row.source)))
+            : currentRows;
 
         const sortCol = columns.find(c => c.key === currentSortKey) || columns[0];
-        const sorted = [...currentRows].sort((a, b) => {
+        const sorted = [...filteredRows].sort((a, b) => {
             let cmp = 0;
             if (sortCol.type === 'number' || sortCol.type === 'currency') {
                 cmp = (Number(a[sortCol.key]) || 0) - (Number(b[sortCol.key]) || 0);
