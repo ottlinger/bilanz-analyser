@@ -82,7 +82,10 @@
 <a class="jxr_linenumber" name="L74" href="#L74">74</a>  
 <a class="jxr_linenumber" name="L75" href="#L75">75</a>      @Query(<span class="jxr_string">"SELECT YEAR(b.date), MONTH(b.date), COALESCE(c.name, '&lt;empty&gt;'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.category c WHERE b.date IS NOT NULL AND b.source.analysisType = :analysisType GROUP BY YEAR(b.date), MONTH(b.date), c.name ORDER BY YEAR(b.date) ASC, MONTH(b.date) ASC, c.name ASC"</span>)
 <a class="jxr_linenumber" name="L76" href="#L76">76</a>      List&lt;Object[]&gt; sumAmountByMonthAndCategoryByAnalysisType(@Param(<span class="jxr_string">"analysisType"</span>) <a name="AnalysisType" href="../../../../../../de/aikiit/bilanzanalyser/entity/AnalysisType.html#AnalysisType">AnalysisType</a> analysisType);
-<a class="jxr_linenumber" name="L77" href="#L77">77</a>  }
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>  
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>      @Query(<span class="jxr_string">"SELECT YEAR(b.date), MONTH(b.date), b.source.analysisType, COALESCE(c.name, '&lt;empty&gt;'), SUM(b.amount) FROM BilanzRowEntity b LEFT JOIN b.category c WHERE b.date IS NOT NULL GROUP BY YEAR(b.date), MONTH(b.date), b.source.analysisType, c.name ORDER BY YEAR(b.date) ASC, MONTH(b.date) ASC, SUM(b.amount) DESC"</span>)
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>      List&lt;Object[]&gt; sumAmountByMonthAndAnalysisTypeAndCategory();
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2026 <a href="https://www.aiki-it.de">AIKI IT</a></div>

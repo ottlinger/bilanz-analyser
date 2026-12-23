@@ -158,5 +158,53 @@ public class AnalyseService {
                 ))
 <span class="fc" id="L159">                .toList();</span>
     }
+
+    public List&lt;MonthlyOverviewData&gt; getMonthlyOverview() {
+<span class="fc" id="L163">        List&lt;Object[]&gt; rows = bilanzRowRepository.sumAmountByMonthAndAnalysisTypeAndCategory();</span>
+<span class="fc" id="L164">        Map&lt;String, BigDecimal&gt; incomeMap = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L165">        Map&lt;String, BigDecimal&gt; expenseMap = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L166">        Map&lt;String, List&lt;CategoryAmount&gt;&gt; incomeCategoriesMap = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L167">        Map&lt;String, List&lt;CategoryAmount&gt;&gt; expenseCategoriesMap = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L168">        Set&lt;String&gt; allMonths = new LinkedHashSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L171">            int year = ((Number) row[0]).intValue();</span>
+<span class="fc" id="L172">            int month = ((Number) row[1]).intValue();</span>
+<span class="fc" id="L173">            AnalysisType analysisType = (AnalysisType) row[2];</span>
+<span class="fc" id="L174">            String category = (String) row[3];</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            BigDecimal amount = row[4] instanceof BigDecimal bd ? bd : new BigDecimal(row[4].toString());</span>
+<span class="fc" id="L176">            String monthKey = YearMonth.of(year, month).toString();</span>
+
+<span class="fc" id="L178">            allMonths.add(monthKey);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (analysisType == AnalysisType.INCOME) {</span>
+<span class="fc" id="L180">                incomeMap.merge(monthKey, amount, BigDecimal::add);</span>
+<span class="fc" id="L181">                incomeCategoriesMap</span>
+<span class="fc" id="L182">                        .computeIfAbsent(monthKey, k -&gt; new ArrayList&lt;&gt;())</span>
+<span class="fc" id="L183">                        .add(new CategoryAmount(category, amount));</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">            } else if (analysisType == AnalysisType.EXPENSE) {</span>
+<span class="fc" id="L185">                expenseMap.merge(monthKey, amount, BigDecimal::add);</span>
+<span class="fc" id="L186">                expenseCategoriesMap</span>
+<span class="fc" id="L187">                        .computeIfAbsent(monthKey, k -&gt; new ArrayList&lt;&gt;())</span>
+<span class="fc" id="L188">                        .add(new CategoryAmount(category, amount));</span>
+            }
+<span class="fc" id="L190">        }</span>
+
+<span class="fc" id="L192">        return allMonths.stream()</span>
+<span class="fc" id="L193">                .sorted()</span>
+<span class="fc" id="L194">                .map(month -&gt; {</span>
+<span class="fc" id="L195">                    BigDecimal income = incomeMap.getOrDefault(month, BigDecimal.ZERO);</span>
+<span class="fc" id="L196">                    BigDecimal expense = expenseMap.getOrDefault(month, BigDecimal.ZERO);</span>
+<span class="fc" id="L197">                    BigDecimal saldo = income.subtract(expense);</span>
+<span class="fc" id="L198">                    return new MonthlyOverviewData(</span>
+                            month,
+                            income,
+                            expense,
+                            saldo,
+<span class="fc" id="L203">                            incomeCategoriesMap.getOrDefault(month, List.of()),</span>
+<span class="fc" id="L204">                            expenseCategoriesMap.getOrDefault(month, List.of())</span>
+                    );
+                })
+<span class="fc" id="L207">                .toList();</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
